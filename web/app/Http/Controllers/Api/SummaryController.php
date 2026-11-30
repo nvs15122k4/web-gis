@@ -33,7 +33,7 @@ class SummaryController extends Controller
             ->join('transects as t', 't.id', '=', 'shoreline_change_stats.transect_id')
             ->whereNotNull('lrr_m_per_year')
             ->orderBy('lrr_m_per_year', $dir)
-            ->first(['t.id', 't.transect_code', 'lrr_m_per_year']);
+            ->first(['t.id', 't.transect_code', 'lrr_m_per_year', 'shoreline_change_stats.change_class']);
 
         $years = Shoreline::query()->distinct()->orderBy('year')->pluck('year')->map(fn ($y) => (int) $y)->all();
 
@@ -70,8 +70,17 @@ class SummaryController extends Controller
         return $v === null ? null : round((float) $v, 2);
     }
 
+    /**
+     * Transect có LRR nhỏ/lớn nhất kèm mức phân loại: LRR cực trị chưa chắc có ý nghĩa thống kê
+     * (vd. bị xếp "Ổn định"), nên giao diện phải nói rõ mức để không mâu thuẫn với thẻ chi tiết transect.
+     */
     private function transect(?ShorelineChangeStat $row): ?array
     {
-        return $row ? ['id' => (int) $row->id, 'transect_code' => $row->transect_code, 'lrr_m_per_year' => (float) $row->lrr_m_per_year] : null;
+        return $row ? [
+            'id' => (int) $row->id,
+            'transect_code' => $row->transect_code,
+            'lrr_m_per_year' => (float) $row->lrr_m_per_year,
+            'change_class' => $row->change_class,
+        ] : null;
     }
 }
