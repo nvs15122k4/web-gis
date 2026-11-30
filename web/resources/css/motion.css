@@ -2,6 +2,12 @@
  * Chuyển động: chỉ CSS (và WAAPI/rAF trong motion.js), không thư viện.
  * Mọi hoạt ảnh nằm trong no-preference; base.css đã ép thời lượng ~0 khi người dùng chọn giảm chuyển động.
  */
+/* Lò xo kiểu animate-ui (spring) bằng CSS thuần: nảy nhẹ rồi chốt. Trình duyệt chưa có linear() dùng đường cong dự phòng. */
+:root { --ease-spring: cubic-bezier(.34, 1.4, .64, 1); }
+@supports (transition-timing-function: linear(0, 1)) {
+    :root { --ease-spring: linear(0, .25 8%, .62 18%, .88 28%, 1.03 40%, 1.045 48%, 1.02 60%, .995 75%, 1 100%); }
+}
+
 @keyframes rise-in { from { opacity: 0; transform: translateY(6px); } }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes slide-in-left { from { opacity: 0; transform: translateX(-10px); } }
@@ -49,8 +55,8 @@
     .class-bar { animation: bar-grow 700ms var(--ease-out) 120ms both; }
     .kpis { animation: fade-in var(--dur-3) var(--ease-out) both; }
 
-    /* gạch chân tab trượt, nảy nhẹ khi tới nơi */
-    .rail.has-indicator::after { transition: transform var(--dur-3) var(--ease-out), width var(--dur-3) var(--ease-out); }
+    /* gạch chân tab trượt kiểu lò xo, nảy nhẹ khi tới nơi */
+    .rail.has-indicator::after { transition: transform var(--dur-3) var(--ease-spring), width var(--dur-3) var(--ease-spring); }
 
     /* mở trang: thanh bên trượt vào từ trái, bản đồ hiện dần ngay sau đó => thấy rõ hai vùng riêng */
     body.map-page .sidebar:not(.collapsed) { animation: sidebar-enter var(--dur-3) var(--ease-out) backwards; }
@@ -114,7 +120,7 @@
     .tool-btn:hover svg, .icon-btn:hover svg { transform: scale(1.12); }
 
     /* công tắc: nút trượt có độ nảy nhẹ khi nhấn */
-    .switch::after { transition: transform var(--dur-2) var(--ease-out), width var(--dur-1) var(--ease); }
+    .switch::after { transition: transform var(--dur-3) var(--ease-spring), width var(--dur-1) var(--ease); }
     .switch:active::after { width: 16px; }
     .switch:checked:active::after { transform: translateX(10px); }
 
@@ -125,7 +131,7 @@
     /* thông báo: banner trạng thái trượt xuống, toast nổi lên rồi lùi xuống */
     .banner:not([hidden]) { animation: banner-in var(--dur-3) var(--ease-out) both; }
     .status:not(:empty) { animation: fade-in var(--dur-2) var(--ease-out) both; }
-    .toast { animation: toast-in var(--dur-2) var(--ease-out) both; }
+    .toast { animation: toast-in var(--dur-3) var(--ease-spring) both; }
     .toast.is-closing { animation: toast-out var(--dur-2) var(--ease) forwards; }
     .share-message:not(:empty) { animation: fade-in var(--dur-2) var(--ease-out) both; }
     .topnav a.active::after, .topnav a[aria-current=page]::after { animation: bar-grow var(--dur-3) var(--ease-out) both; }

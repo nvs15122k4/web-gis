@@ -1,9 +1,15 @@
 /* ================= Trang Phương pháp: quy trình giải đoán ảnh, cuộn từng bước ================= */
 .steps { background: var(--canvas); border-bottom: 1px solid var(--line-strong); }
 .steps-inner { max-width: 1120px; margin: 0 auto; padding: 40px 24px 24px; }
-.steps-head { max-width: 62ch; margin-bottom: 20px; }
+.steps-head {
+    display: grid; grid-template-columns: 208px minmax(0, 700px); justify-content: center; column-gap: 56px;
+    grid-template-areas: 'eb h2' '. ld'; margin-bottom: 20px;
+}
+.steps-head .eyebrow { grid-area: eb; align-self: end; padding-bottom: 6px; }
+.steps-head h2 { grid-area: h2; }
+.steps-head .lead { grid-area: ld; }
 .steps-head h2 { font-size: 32px; font-weight: 600; line-height: 1.15; letter-spacing: -.01em; }
-.steps-head .lead { margin-top: 12px; font: 400 17px/1.6 var(--serif); color: var(--ink-2); }
+.steps-head .lead { max-width: 60ch; margin-top: 12px; font: 400 17px/1.6 var(--serif); color: var(--ink-2); }
 
 .step-list { list-style: none; margin: 0; padding: 0; }
 .step {
@@ -75,3 +81,8 @@
 .eq-name { margin: 0; font: 600 var(--fs-sm) var(--font); letter-spacing: .01em; color: var(--ink-3); }
 .eq-math { display: block math; margin: 6px 0; overflow-x: auto; overflow-y: hidden; font-size: 1.15em; }
 .eq-where { margin: 0; font: 400 var(--fs-md)/1.5 var(--font); color: var(--ink-2, var(--ink-3)); }
+
+@media (max-width: 900px) {
+    .steps-inner { padding-left: 20px; padding-right: 20px; }
+    .steps-head { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'eb' 'h2' 'ld'; column-gap: 0; }
+}

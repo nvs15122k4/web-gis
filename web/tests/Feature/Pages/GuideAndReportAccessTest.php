@@ -48,6 +48,28 @@ class GuideAndReportAccessTest extends TestCase
             ->assertSee('Tiến độ theo đề cương');
     }
 
+    public function test_bao_cao_dung_cung_ten_muc_bien_dong_voi_ban_do(): void
+    {
+        // Bảng đối chiếu QGIS/Python dùng đúng bốn nhãn của chú giải và thẻ Tổng quan.
+        $res = $this->actingAs($this->admin())->get('/bao-cao')->assertOk();
+        foreach (['<tr><td>Ổn định</td>', '<tr><td>Bồi</td>', '<tr><td>Lùi nhẹ</td>', '<tr><td>Lùi mạnh</td>'] as $row) {
+            $res->assertSee($row, false);
+        }
+        foreach (['Bồi tụ', 'Xói lở nhẹ', 'Lùi bờ mạnh</td>'] as $old) {
+            $res->assertDontSee($old, false);
+        }
+        // So sánh với bản trước nằm ở trang Quy trình QGIS, không còn ở trang Phương pháp.
+        $res->assertDontSee('trang Phương pháp dùng so sánh này')->assertSee('trang Quy trình QGIS (9 bước giải đoán ảnh)');
+    }
+
+    public function test_mo_ta_trang_goi_hotspot_la_lui_bo_khong_phai_sat_lo(): void
+    {
+        // Hotspot gộp từ transect lùi mạnh; "sạt lở" chỉ dùng cho sự kiện tham chiếu.
+        foreach (['/', '/huong-dan'] as $path) {
+            $this->get($path)->assertOk()->assertDontSee('hotspot sạt lở')->assertSee('hotspot lùi bờ');
+        }
+    }
+
     public function test_menu_bao_cao_chi_hien_voi_admin(): void
     {
         $this->get('/')->assertDontSee('href="/bao-cao"', false);

@@ -9,7 +9,9 @@
 }
 .page-head .eyebrow { grid-area: eb; align-self: end; padding-bottom: 10px; font-size: var(--fs-lg); }
 .page-head h1 { grid-area: h1; font-size: 46px; font-weight: 600; line-height: 1.06; letter-spacing: -.015em; }
-.page-head .lead { grid-area: ld; max-width: 60ch; margin-top: 18px; font: 400 19px/1.55 var(--serif); color: var(--ink-2); }
+.page-head-inner > .lead, .page-head .lead-group { grid-area: ld; }
+.page-head .lead-group .lead + .lead { margin-top: 10px; }
+.page-head .lead { max-width: 60ch; margin-top: 18px; font: 400 19px/1.55 var(--serif); color: var(--ink-2); }
 .page-meta { grid-area: mt; margin: 8px 0 0; font-size: var(--fs-sm); color: var(--ink-3); }
 .page-meta .chip { display: block; color: var(--ink-3); white-space: normal; }
 .page-stamp { grid-area: st; margin: 22px 0 0; padding: 0; align-self: start; border-top: 1px solid var(--ink); font-size: var(--fs-sm); }
@@ -216,9 +218,10 @@ main.admin { min-height: calc(100vh - var(--appbar-h)); background: var(--canvas
     .auth-sub, .auth-facts { display: none; }
 }
 @media (max-width: 640px) {
-    .page-head h1 { font-size: 30px; }
+    .page-head h1 { font-size: 30px; text-wrap: wrap; }
     .doc { font-size: 16px; }
     .table-wrap table { min-width: 520px; }
+    .table-wrap caption { text-wrap: pretty; }
     .doc .defs { grid-template-columns: minmax(0, 1fr); }
     .doc .defs dd { border-top: 0; padding-top: 0; }
     .stats td.v { font-size: 24px; width: 4em; }
@@ -245,3 +248,9 @@ main.admin { min-height: calc(100vh - var(--appbar-h)); background: var(--canvas
 .back-to-top:hover { background: var(--accent-hover); }
 .back-to-top[hidden] { display: none; }
 @media print { .back-to-top { display: none; } }
+
+/* điện thoại hẹp: bảng rộng hơn khung nên cuộn ngang; chú thích đứng yên bên trái và nhắc vuốt ngang */
+@media (max-width: 559px) {
+    .doc .table-wrap caption { display: block; position: sticky; left: 0; width: calc(100vw - 40px); box-sizing: border-box; }
+    .doc .table-wrap caption::after { content: ' Vuốt ngang để xem đủ cột.'; font: italic 400 var(--fs-sm) var(--serif); color: var(--ink-3); }
+}

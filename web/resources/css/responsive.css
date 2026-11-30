@@ -1,4 +1,5 @@
 /* Điều chỉnh khung chung cho màn hình nhỏ; quy tắc riêng từng vùng nằm trong sidebar.css, map.css, pages.css. */
+.icon-btn-label { display: none; }
 @media (max-width: 900px) {
     .brand-text small { display: none; }
     .topnav a, .topnav button { padding: 0 9px; }
@@ -25,6 +26,9 @@
         background-image: linear-gradient(var(--ink), var(--ink)); background-position: 0 calc(100% - 3px); background-size: 100% 1px; background-repeat: no-repeat;
     }
     .brand { height: 46px; }
+    /* Nút mở bảng điều khiển: thêm nhãn chữ để không chỉ có biểu tượng, vẫn gọn trong hàng đầu. */
+    #sidebar-toggle { display: inline-flex; align-items: center; gap: 4px; width: auto; padding: 0 8px; }
+    #sidebar-toggle .icon-btn-label { display: inline; font: 500 var(--fs-sm) var(--font); }
     .brand-mark { display: grid; }
     .topnav {
         order: 3; flex: 1 0 100%; min-width: 0; height: 40px; margin-left: 0; overflow-x: auto; gap: 0;
@@ -32,6 +36,7 @@
     }
     .topnav a, .topnav button { flex: 1 0 auto; justify-content: center; padding: 0 5px; font-size: var(--fs-sm); }
     .topnav a.active::after, .topnav a[aria-current=page]::after { left: 6px; right: 6px; bottom: 5px; }
+    .nav-aux { display: none; }
     .nav-logout { flex: 1 0 auto; margin: 0; padding: 0; border-left: 0; }
     .nav-logout button { width: 100%; }
 }

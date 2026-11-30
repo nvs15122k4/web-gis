@@ -90,6 +90,7 @@ function initSidebarToggle(map) {
     const setCollapsed = (collapsed) => {
         sidebar.classList.toggle('collapsed', collapsed);
         toggle.setAttribute('aria-expanded', String(!collapsed));
+        toggle.setAttribute('aria-label', collapsed ? 'Mở bảng điều khiển' : 'Đóng bảng điều khiển');
         // Thanh bên trượt ra ngoài màn hình trên điện thoại: chặn Tab/trình đọc màn hình vào phần đang ẩn.
         sidebar.inert = collapsed && mobile.matches;
     };

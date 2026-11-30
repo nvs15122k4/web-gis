@@ -1,6 +1,6 @@
 @php
     $siteName = 'WebGIS Sông Hậu';
-    $pageDescription = $description ?? 'Bản đồ biến động đường bờ sông Hậu tại xã Bình Mỹ, An Giang giai đoạn 2018–2026: tốc độ lùi bờ, hotspot sạt lở và ảnh vệ tinh Sentinel-2.';
+    $pageDescription = $description ?? 'Bản đồ biến động đường bờ sông Hậu tại xã Bình Mỹ, An Giang giai đoạn 2018–2026: tốc độ lùi bờ, hotspot lùi bờ mạnh và ảnh vệ tinh Sentinel-2.';
 @endphp
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

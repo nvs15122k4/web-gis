@@ -10,6 +10,7 @@
 <main class="admin admin-split" id="main-content" tabindex="-1">
     <aside class="admin-side" aria-label="Quản trị">
         <h1>Quản trị</h1>
+        <a class="jump-map" href="#admin-main">Xuống bản đồ và bảng thuộc tính ↓</a>
         <p class="lead">Web chỉ đọc: kết quả (9 đường bờ 2018–2026, 270 transect, hotspot) được dựng sẵn bằng QGIS và nạp vào PostGIS. Tài khoản admin chỉ chỉnh ngưỡng hiển thị hotspot và cấu hình lớp bản đồ mặc định; quy trình dựng dữ liệu xem ở trang <a href="/quy-trinh-qgis">Quy trình QGIS</a>.</p>
         <p id="admin-message" role="status"></p>
 
@@ -26,7 +27,7 @@
         <dl class="status-grid" id="admin-status"><dt>Trạng thái</dt><dd>Đang cập nhật</dd></dl>
         <p class="hint">Chọn một dòng trong bảng để phóng tới transect trên bản đồ; bấm transect trên bản đồ để chọn dòng tương ứng.</p>
     </aside>
-    <div class="admin-main">
+    <div class="admin-main" id="admin-main">
         <div id="admin-map" role="application" aria-label="Bản đồ transect"></div>
         @include('partials.attr-table')
     </div>

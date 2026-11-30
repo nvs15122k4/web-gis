@@ -52,9 +52,9 @@ class ControllerLogicTest extends BaseUnitTest
 
     public function test_summary_transect_ep_kieu(): void
     {
-        $row = (new ShorelineChangeStat)->forceFill(['id' => '12', 'transect_code' => 'T012', 'lrr_m_per_year' => '-3.5']);
+        $row = (new ShorelineChangeStat)->forceFill(['id' => '12', 'transect_code' => 'T012', 'lrr_m_per_year' => '-3.5', 'change_class' => 'stable']);
         $this->assertSame(
-            ['id' => 12, 'transect_code' => 'T012', 'lrr_m_per_year' => -3.5],
+            ['id' => 12, 'transect_code' => 'T012', 'lrr_m_per_year' => -3.5, 'change_class' => 'stable'],
             $this->invoke(new SummaryController, 'transect', $row)
         );
     }

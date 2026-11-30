@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    @include('partials.head', ['title' => 'Hướng dẫn sử dụng — WebGIS Sông Hậu', 'description' => 'Cách xem bản đồ, chọn năm, đọc tốc độ biến động và hotspot sạt lở trên WebGIS Sông Hậu.'])
+    @include('partials.head', ['title' => 'Hướng dẫn sử dụng — WebGIS Sông Hậu', 'description' => 'Cách xem bản đồ, chọn năm, đọc tốc độ biến động và hotspot lùi bờ trên WebGIS Sông Hậu.'])
     @vite(['resources/css/app.css', 'resources/js/back-to-top.js'])
 </head>
 <body class="page">

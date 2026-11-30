@@ -77,6 +77,17 @@ class CrossEndpointConsistencyTest extends TestCase
         $this->assertSame('T01', $sum['max_accretion']['transect_code']);
     }
 
+    public function test_summary_extremes_class_matches_transect_detail(): void
+    {
+        // Thẻ Tổng quan ghi mức của transect lùi/bồi nhanh nhất: phải trùng mức ở thẻ chi tiết transect.
+        $sum = $this->getJson('/api/summary')->json('transects');
+        foreach (['max_erosion', 'max_accretion'] as $k) {
+            $detail = $this->getJson("/api/transects/{$sum[$k]['id']}")->assertOk()->json();
+            $this->assertSame($detail['transect_code'], $sum[$k]['transect_code'], $k);
+            $this->assertSame($detail['stats']['change_class'], $sum[$k]['change_class'], $k);
+        }
+    }
+
     public function test_summary_significant_equals_export_count(): void
     {
         $sig = count(array_filter($this->export('transects'), fn ($f) => $f['properties']['is_significant'] === true));
