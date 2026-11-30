@@ -4,6 +4,7 @@ import colors from './colors.json';
 import { api } from './api';
 import { setStatus, UPDATING } from './status';
 import { dismissPanel, fadeIn, revealPanel } from './motion';
+import { initTransectImagery, setTransectImagery } from './transect-imagery';
 import { WMS_URL, TRANSECT_LAYER, USE_WMS, handlers, layers } from './layers';
 
 const CLASS_LABEL = {
@@ -42,6 +43,7 @@ export function initTransectPanel(map, link = null) {
     permalink = link;
     mapRef = map;
     highlight.addTo(map);
+    initTransectImagery();
     document.getElementById('inspector-close')?.addEventListener('click', closeInspector);
     document.addEventListener('keydown', (e) => e.key === 'Escape' && closeInspector());
     {
@@ -194,6 +196,7 @@ export async function showTransect(id) {
         </dl>
         ${weakFit ? '<p class="note" id="stat-note">Xu hướng tuyến tính chưa rõ ràng (R² &lt; 0,3), cần diễn giải thận trọng.</p>' : ''}`;
     document.querySelector('#inspector .inspector-body')?.removeAttribute('aria-busy');
+    setTransectImagery(detail.transect_code);
     openInspector();
     fadeIn(document.getElementById('transect-detail'), { duration: 260, from: 6 });
     permalink?.setTransect(id);
