@@ -25,9 +25,15 @@ class HeadersCorsCacheTest extends TestCase
     public static function cachedEndpoints(): array
     {
         return array_map(fn ($u) => [$u], [
-            '/api/summary', '/api/shorelines', '/api/transects', '/api/transects/1', '/api/transects/1/history',
+            '/api/summary', '/api/shorelines', '/api/transects', '/api/transects/{id}', '/api/transects/{id}/history',
             '/api/erosion-hotspots', '/api/reference-events',
         ]);
+    }
+
+    /** `{id}` -> id thật của một transect trong fixture (id tự tăng nên không thể cứng là 1). */
+    private function url(string $url): string
+    {
+        return str_replace('{id}', (string) \DB::connection('pgsql')->table('transects')->min('id'), $url);
     }
 
     public static function uncachedEndpoints(): array
@@ -38,10 +44,8 @@ class HeadersCorsCacheTest extends TestCase
     #[DataProvider('cachedEndpoints')]
     public function test_read_only_data_endpoints_are_publicly_cacheable_with_etag(string $url): void
     {
-        $r = $this->get($url);
-        if (! $r->isSuccessful()) {
-            $this->markTestSkipped('Endpoint không trả 2xx trong môi trường test (không có dữ liệu).');
-        }
+        $r = $this->get($this->url($url));
+        $this->assertTrue($r->isSuccessful(), "{$url} phải trả 2xx với dữ liệu fixture, nhận {$r->getStatusCode()}");
         $cc = $r->headers->get('Cache-Control');
         $this->assertStringContainsString('public', $cc);
         $this->assertStringContainsString('max-age=60', $cc);
@@ -53,11 +57,9 @@ class HeadersCorsCacheTest extends TestCase
     #[DataProvider('cachedEndpoints')]
     public function test_conditional_request_with_matching_etag_returns_304(string $url): void
     {
-        $first = $this->get($url);
-        if (! $first->isSuccessful()) {
-            $this->markTestSkipped('Endpoint không trả 2xx trong môi trường test (không có dữ liệu).');
-        }
-        $this->get($url, ['If-None-Match' => $first->headers->get('ETag')])->assertStatus(304);
+        $first = $this->get($this->url($url));
+        $this->assertTrue($first->isSuccessful(), "{$url} phải trả 2xx với dữ liệu fixture, nhận {$first->getStatusCode()}");
+        $this->get($this->url($url), ['If-None-Match' => $first->headers->get('ETag')])->assertStatus(304);
     }
 
     public function test_status_is_cached_briefly_at_cdn(): void
