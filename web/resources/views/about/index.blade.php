@@ -124,7 +124,7 @@
         </ul>
         <p>Dữ liệu này chỉ dùng để đối chiếu, không dùng để chọn ngưỡng hay hiệu chỉnh kết quả.</p>
         <p><strong>Về độ chính xác vị trí:</strong> nguồn công khai chỉ nêu lý trình Km trên QL91, không có toạ độ. Hai sự kiện
-            (01/08/2019 và 27/05/2020) vì vậy dùng chung một vùng cảnh báo dài khoảng 3,3 km, không phải vị trí sạt lở chính xác.
+            (01/08/2019 và 27/05/2020) vì vậy dùng chung một vùng cảnh báo dài khoảng 3,3 km, không phải vị trí sạt lở chính xác. Khi có toạ độ thực địa từ cơ quan quản lý, vùng này sẽ được thu hẹp và phần đối chiếu chạy lại.
             Số quyết định (1843/QĐ-UBND năm 2019, 1174/QĐ-UBND năm 2020) được lấy từ báo chí, chưa đối chiếu với bản gốc.</p>
         <p><strong>Kết quả đối chiếu:</strong> trong vùng đệm 100 m quanh vùng cảnh báo có 70 transect, trong đó 21 bồi và 49 ổn định;
             kết quả QGIS <strong>không phát hiện đoạn lùi bờ</strong> có ý nghĩa thống kê nào ở đây, và hotspot duy nhất (T0089) cách vùng cảnh báo khoảng 5,2 km. Đây là một hạn chế của phương pháp (ảnh 10 m, một ảnh mỗi năm,
