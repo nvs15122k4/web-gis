@@ -132,6 +132,11 @@
 .stat-list dt { color: var(--ink-3); }
 .stat-list dd { margin: 0; text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
 .chart-box { position: relative; height: 200px; border: 1px solid var(--line-strong); background: var(--surface); padding: 6px 4px 2px 2px; }
+.empty[hidden] { display: none; }
+.imagery { display: flex; gap: 12px; align-items: flex-start; }
+.imagery-year { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-sm); color: var(--ink-3); }
+.imagery-frame { position: relative; flex: 1; min-height: 144px; max-width: 288px; border: 1px solid var(--line-strong); background: var(--surface); }
+.imagery-frame img { display: block; width: 100%; height: auto; aspect-ratio: 1; image-rendering: auto; }
 .chart-note { font: var(--fs-sm) var(--serif); }
 .inspector-body[aria-busy=true] #transect-detail { pointer-events: none; }
 .inspector-body[aria-busy=true] .chart-box { opacity: .5; }
