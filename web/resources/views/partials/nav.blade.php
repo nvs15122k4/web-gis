@@ -39,7 +39,7 @@
     (() => {
         const nav = document.querySelector('.topnav');
         const cur = nav && nav.querySelector('[aria-current=page]');
-        if (!cur || nav.scrollWidth <= nav.clientWidth) return;
+        if (!cur || nav.clientWidth >= nav.scrollWidth) return;
         nav.scrollLeft = cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
     })();
 </script>
