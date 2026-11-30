@@ -12,11 +12,16 @@
         <div id="transect-detail"><p class="hint">Chọn một transect trên bản đồ.</p></div>
         <h3 class="subhead">Ảnh vệ tinh theo năm</h3>
         <div class="imagery">
-            <label class="imagery-year">Năm <select id="imagery-year" aria-controls="imagery-img"></select></label>
+            <div class="imagery-modes" id="imagery-mode" role="group" aria-label="Kiểu hiển thị ảnh" aria-controls="imagery-img">
+                <button type="button" class="year-pill" value="true" aria-pressed="true">Màu thật</button>
+                <button type="button" class="year-pill" value="false" aria-pressed="false">Màu giả</button>
+            </div>
+            <div class="imagery-years" id="imagery-year" role="group" aria-label="Chọn năm ảnh vệ tinh" aria-controls="imagery-img"></div>
             <div class="imagery-frame">
-                <img id="imagery-img" width="144" height="144" alt="" hidden>
+                <img id="imagery-img" width="216" height="216" alt="" hidden>
                 <p id="imagery-empty" class="empty">Chưa có ảnh vệ tinh cho năm này.</p>
             </div>
+            <ul class="imagery-legend" id="imagery-legend" aria-label="Chú giải màu thật"></ul>
         </div>
         <p class="hint chart-note" id="imagery-caption"></p>
         <h3 class="subhead">Lịch sử vị trí đường bờ</h3>
