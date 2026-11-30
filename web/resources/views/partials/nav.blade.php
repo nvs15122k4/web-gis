@@ -3,6 +3,7 @@
     @isset($withSidebarToggle)
         <button id="sidebar-toggle" class="icon-btn" type="button" aria-label="Mở/đóng bảng điều khiển" aria-controls="sidebar" aria-expanded="true">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M9 4v16"/></svg>
+            <span class="icon-btn-label" aria-hidden="true">Bảng</span>
         </button>
     @endisset
     <a class="brand" href="/">
