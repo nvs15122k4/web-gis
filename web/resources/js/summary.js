@@ -52,8 +52,8 @@ export async function loadSummary(onSelectTransect) {
         <dl class="facts">
             ${fact('LRR trung bình', `${num(t.mean_lrr_m_per_year)} m/năm`, 'kpi-mean-lrr')}
             ${fact('Có ý nghĩa thống kê', `${t.significant}/${t.total} transect`)}
-            ${fact('Lùi mạnh nhất', link(t.max_erosion), 'kpi-max-erosion')}
-            ${fact('Bồi mạnh nhất', link(t.max_accretion))}
+            ${fact('Lùi nhanh nhất (LRR)', link(t.max_erosion), 'kpi-max-erosion')}
+            ${fact('Bồi nhanh nhất (LRR)', link(t.max_accretion))}
             ${fact('Hotspot', s.hotspots.count ? `${s.hotspots.count} đoạn · ${hotLen}` : UPDATING)}
             ${fact('Sạt lở tham chiếu', s.reference_events.count ? `${s.reference_events.count} sự kiện` : UPDATING)}
         </dl>
