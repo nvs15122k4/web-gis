@@ -149,15 +149,15 @@
         <h3>Transect và thống kê biến động</h3>
         <p class="hint">Có hai bản để so: <strong>bản Python</strong> là chuỗi script chạy trọn từ đầu (đường bờ contour dưới pixel, bảng dưới đây),
             và <strong>bản hiển thị trước đó trên web</strong> (266 transect, 4 lùi mạnh) dùng đường bờ giải đoán bằng script QGIS với transect dựng bằng Python.
-            Bản QGIS so với bản hiển thị trước đó: RMSE LRR 1,39 m/năm, 164 trong 261 transect ghép được cùng nhóm (trang Phương pháp dùng so sánh này).</p>
+            Bản QGIS so với bản hiển thị trước đó: RMSE LRR 1,39 m/năm, 164 trong 261 transect ghép được cùng nhóm (trang Quy trình QGIS, bước 9, dùng so sánh này).</p>
         <div class="table-wrap"><table>
             <caption>Kết quả transect của hai bản.</caption>
             <tr><th>Chỉ tiêu</th><th>QGIS (dữ liệu chính)</th><th>Python (đối chiếu)</th></tr>
             <tr><td>Số transect</td><td>270</td><td>267</td></tr>
             <tr><td>Ổn định</td><td>209</td><td>167</td></tr>
-            <tr><td>Bồi tụ</td><td>52</td><td>81</td></tr>
-            <tr><td>Xói lở nhẹ</td><td>8</td><td>18</td></tr>
-            <tr><td>Lùi bờ mạnh</td><td>1</td><td>1</td></tr>
+            <tr><td>Bồi</td><td>52</td><td>81</td></tr>
+            <tr><td>Lùi nhẹ</td><td>8</td><td>18</td></tr>
+            <tr><td>Lùi mạnh</td><td>1</td><td>1</td></tr>
             <tr><td>LRR trung bình (m/năm)</td><td>0,389</td><td>0,408</td></tr>
         </table></div>
         <p>Trên 262 transect có mặt ở cả hai bản, RMSE của LRR là 1,39 m/năm (sai lệch trung bình +0,03; trung vị trị tuyệt đối 0,74 m/năm) và 156 transect có cùng nhóm biến động.
@@ -202,7 +202,7 @@
         <ul>
             <li>REST API tra cứu đường bờ, transect, hotspot, sự kiện tham chiếu, thống kê; xuất GeoJSON/CSV.</li>
             <li>Bản đồ tương tác: lớp bản đồ (GeoJSON từ API, hoặc WMS khi có GeoServer), tô màu theo mức biến động, đường bờ nhiều năm trong một lớp, so sánh hai năm, lọc hotspot, tìm kiếm, bảng thuộc tính, chia sẻ liên kết.</li>
-            <li>Trang Phương pháp (9 bước giải đoán ảnh), Quản trị ngưỡng (có nhật ký), Hướng dẫn sử dụng và Báo cáo công việc (chỉ admin, chặn phía máy chủ).</li>
+            <li>Trang Phương pháp, trang Quy trình QGIS (9 bước giải đoán ảnh), Quản trị ngưỡng (có nhật ký), Hướng dẫn sử dụng và Báo cáo công việc (chỉ admin, chặn phía máy chủ).</li>
             <li>Giao diện sáng theo hệ thiết kế Transect (lưới 1 px, Cobalt/Vermilion), hỗ trợ bàn phím, trình đọc màn hình, màn hình cảm ứng, bố cục điện thoại dạng bottom sheet và cài được như ứng dụng web.</li>
         </ul>
         <h3>Hạ tầng</h3>
