@@ -19,6 +19,16 @@ const fmt = (v, d = 2) => (missing(v) ? '—' : Number(v).toFixed(d));
 /** Giá trị kèm đơn vị; chưa có số liệu thì ghi "Đang cập nhật". */
 const val = (v, unit = '', d = 2) => (missing(v) ? `<span class="updating">${UPDATING}</span>` : `${fmt(v, d)}${unit}`);
 
+/**
+ * Chuỗi khoảng cách giảm liên tục dài nhất. Pipeline đếm theo giai đoạn (khoảng giữa hai năm liền nhau),
+ * còn tiêu chí "lùi mạnh" ở trang Phương pháp nêu theo mốc năm: n giai đoạn ⇔ n + 1 mốc năm.
+ */
+export function periodsText(n) {
+    if (missing(n)) return val(null);
+    const k = Number(n);
+    return k > 0 ? `${k} giai đoạn (${k + 1} mốc năm)` : '0';
+}
+
 let permalink = null;
 let transectIndex = null;
 let mapRef = null;
@@ -191,7 +201,7 @@ export async function showTransect(id) {
             ${row('KTC 95% của LRR', 'stat-ci', missing(s.unc_lrr) ? val(null) : `±${fmt(s.unc_lrr)} m/năm`)}
             ${row('Ý nghĩa thống kê', 'stat-sig', missing(s.is_significant) ? val(null) : s.is_significant ? 'Có (|LRR| &gt; t·SE, t theo bậc tự do n−2)' : 'Không — chưa đủ cơ sở kết luận')}
             ${row('Độ bất định', 'stat-u', missing(s.u_shoreline_avg) ? val(null) : `±${fmt(s.u_shoreline_avg, 1)} m (SE LRR ${fmt(s.se_lrr, 3)})`)}
-            ${row('Số giai đoạn lùi liên tiếp', 'stat-periods', val(s.consecutive_erosion_periods, '', 0))}
+            ${row('Số giai đoạn lùi liên tiếp', 'stat-periods', periodsText(s.consecutive_erosion_periods))}
             ${row('Số năm quan trắc', 'stat-obs', years.length ? `${years.length} năm (${years[0]}–${years[years.length - 1]})` : val(null))}
         </dl>
         ${weakFit ? '<p class="note" id="stat-note">Xu hướng tuyến tính chưa rõ ràng (R² &lt; 0,3), cần diễn giải thận trọng.</p>' : ''}`;
