@@ -10,6 +10,15 @@
     </header>
     <div class="inspector-body">
         <div id="transect-detail"><p class="hint">Chọn một transect trên bản đồ.</p></div>
+        <h3 class="subhead">Ảnh vệ tinh theo năm</h3>
+        <div class="imagery">
+            <label class="imagery-year">Năm <select id="imagery-year" aria-controls="imagery-img"></select></label>
+            <div class="imagery-frame">
+                <img id="imagery-img" width="144" height="144" alt="" hidden>
+                <p id="imagery-empty" class="empty">Chưa có ảnh vệ tinh cho năm này.</p>
+            </div>
+        </div>
+        <p class="hint chart-note" id="imagery-caption"></p>
         <h3 class="subhead">Lịch sử vị trí đường bờ</h3>
         <div class="chart-box">
             <canvas id="history-chart"></canvas>
