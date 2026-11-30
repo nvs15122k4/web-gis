@@ -2,8 +2,11 @@
 
 Dùng đúng vùng tải, CRS, độ phân giải, mùa khô, lọc cảnh và mặt nạ mây SCL như s1_composite.py, nhưng chỉ để vẽ ảnh;
 KHÔNG tham gia phân tích đường bờ (composite 4 kênh B03/B08/B11/B12 giữ nguyên).
-Đầu ra: data/composite_rgb/<năm>.tif (3 kênh B04,B03,B02 phản xạ 0–1, float32).
+Khác composite phân tích: KHÔNG lấy trung vị (gây mảng vuông và mép nhòe) mà lấy cảnh ít mây nhất làm nền, điền chỗ bị che từ
+cảnh kế tiếp (rgb_fill.py).
+Đầu ra: data/composite_rgb/<năm>.tif (3 kênh B04,B03,B02 phản xạ 0–1, float32) và scenes_rgb.json (ngày các cảnh đã dùng).
 """
+import json
 import sys
 
 import numpy as np
@@ -13,6 +16,7 @@ import rioxarray  # noqa: F401  (đăng ký accessor .rio)
 from odc.stac import load
 
 import config as C
+from rgb_fill import fill_by_rank
 
 OUT = C.DATA / "composite_rgb"
 RGB_BANDS = ["B04", "B03", "B02"]
@@ -49,13 +53,16 @@ def composite_year(cat, year):
     ds = ds.isel(time=np.where(keep)[0])
     ds = harmonize(ds, [it for it, k in zip(day_items, keep) if k])
     clear = ~ds.SCL.isin(C.SCL_MASK)
-    med = ds[RGB_BANDS].where(clear).median(dim="time", skipna=True).to_array("band").astype("float32")
-    return med.rio.write_crs(C.CRS), int(keep.sum())
+    img, dates = fill_by_rank(ds[RGB_BANDS].to_array("band").values, clear.values,
+                              [str(t)[:10] for t in ds.time.values])
+    med = ds[RGB_BANDS].isel(time=0).to_array("band").copy(data=img)
+    return med.rio.write_crs(C.CRS), dates
 
 
 def main(years):
     OUT.mkdir(parents=True, exist_ok=True)
     cat = pystac_client.Client.open(C.STAC_URL, modifier=pc.sign_inplace)
+    log = {}
     for y in years:
         res = composite_year(cat, y)
         if res is None:
@@ -63,7 +70,9 @@ def main(years):
             continue
         med, used = res
         med.rio.to_raster(OUT / f"{y}.tif", compress="deflate")
-        print(f"{y}: composite RGB từ {used} cảnh -> {OUT / f'{y}.tif'}")
+        log[str(y)] = used
+        print(f"{y}: ảnh RGB từ {len(used)} cảnh (nền {used[0]}) -> {OUT / f'{y}.tif'}")
+    (OUT / "scenes_rgb.json").write_text(json.dumps(log, indent=1, ensure_ascii=False), encoding="utf-8")
 
 
 if __name__ == "__main__":
