@@ -144,6 +144,27 @@ describe('loadSummary', () => {
         expect(document.getElementById('kpi-mean-lrr').textContent).toBe(`${UPDATING} m/năm`);
     });
 
+    it('ghi kèm mức phân loại của transect lùi/bồi nhanh nhất để khớp thẻ chi tiết', async () => {
+        mockFetch(summary({ transects: { ...summary().transects,
+            max_erosion: { id: 5, transect_code: 'T005', lrr_m_per_year: -7.36, change_class: 'stable' },
+            max_accretion: { id: 9, transect_code: 'T009', lrr_m_per_year: 6.3, change_class: 'accretion' } } }));
+        await loadSummary(() => {});
+        expect(document.getElementById('kpi-max-erosion').textContent).toBe('T005 (-7.36 m/năm · Ổn định)');
+        expect(body().querySelector('[data-extreme-class="accretion"]').textContent).toBe('Bồi');
+    });
+
+    it('API cũ chưa có change_class thì chỉ hiện mã và LRR, không ghi "undefined"', async () => {
+        mockFetch(summary());
+        await loadSummary(() => {});
+        expect(document.getElementById('kpi-max-erosion').textContent).toBe('T005 (-4.50 m/năm)');
+    });
+
+    it('chú thích bảng theo năm nói rõ cột Lùi/Bồi là số transect dịch quá 2 m', async () => {
+        mockFetch(summary());
+        await loadSummary(() => {});
+        expect(body().textContent).toContain('số transect dịch chuyển quá 2 m so với năm trước');
+    });
+
     it('bấm liên kết transect gọi callback với id số và chặn điều hướng', async () => {
         mockFetch(summary());
         const onSelect = vi.fn();
