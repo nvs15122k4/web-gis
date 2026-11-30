@@ -50,7 +50,8 @@ function render() {
     img.onerror = () => { img.hidden = true; if (empty) empty.hidden = false; };
     img.onload = () => { img.hidden = false; if (empty) empty.hidden = true; };
     img.src = chipUrl(year, code, mode);
-    if (cap) cap.textContent = `Sentinel-2 mùa khô ${year}, ${MODES[mode].caption}; đường cam là transect ${code}.`;
+    const source = mode === 'true' ? 'ảnh ít mây nhất' : 'ảnh ghép trung vị';
+    if (cap) cap.textContent = `Sentinel-2 mùa khô ${year} (${source}), ${MODES[mode].caption}; đường cam là transect ${code}.`;
 }
 
 /** Gắn ô chọn năm và theo dõi hộp kiểm năm ở thanh bên. Gọi một lần khi khởi tạo thẻ. */
