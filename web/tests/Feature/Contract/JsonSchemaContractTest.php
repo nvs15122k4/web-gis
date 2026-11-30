@@ -54,7 +54,8 @@ class JsonSchemaContractTest extends TestCase
         $this->assertIsInt($t['significant']);
         $this->assertIsFloat($t['mean_lrr_m_per_year']);
         foreach (['max_accretion', 'max_erosion'] as $k) {
-            $this->assertSame(['id', 'lrr_m_per_year', 'transect_code'], $this->keys($t[$k]));
+            $this->assertSame(['change_class', 'id', 'lrr_m_per_year', 'transect_code'], $this->keys($t[$k]));
+            $this->assertContains($t[$k]['change_class'], ['accretion', 'stable', 'mild_erosion', 'severe_erosion']);
             $this->assertIsInt($t[$k]['id']);
             $this->assertIsString($t[$k]['transect_code']);
             $this->assertIsFloat($t[$k]['lrr_m_per_year']);
