@@ -1,7 +1,7 @@
 /**
  * Ảnh vệ tinh theo năm trong thẻ "Chi tiết transect": ảnh màu giả Sentinel-2 cắt quanh transect
  * (pipeline/s10_chips.py → public/img/transect/<năm>/<mã>.jpg). Năm lấy theo năm người dùng vừa bật ở thanh thời gian,
- * hoặc chọn trực tiếp trong ô chọn năm của thẻ; năm chưa có dữ liệu thì không có ảnh.
+ * hoặc chọn trực tiếp trong hàng nút năm của thẻ; năm chưa có dữ liệu thì không có ảnh.
  */
 export const IMAGERY_BASE = '/img/transect';
 
@@ -19,7 +19,7 @@ let code = null;
 let year = null;
 
 const els = () => ({
-    select: document.getElementById('imagery-year'),
+    select: document.getElementById('imagery-year'),  // nhóm nút năm
     img: document.getElementById('imagery-img'),
     empty: document.getElementById('imagery-empty'),
     cap: document.getElementById('imagery-caption'),
@@ -32,7 +32,7 @@ function render() {
     img.hidden = !ok;
     if (empty) empty.hidden = ok;
     if (!ok) return;
-    select.value = String(year);
+    select.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.value === String(year))));
     img.alt = `Ảnh vệ tinh Sentinel-2 năm ${year} quanh transect ${code}`;
     img.onerror = () => { img.hidden = true; if (empty) empty.hidden = false; };
     img.onload = () => { img.hidden = false; if (empty) empty.hidden = true; };
@@ -45,10 +45,14 @@ export function initTransectImagery() {
     const { select } = els();
     const years = window.WEBGIS?.years;
     if (!select || !years?.available?.length) return null;
-    select.innerHTML = years.available.map((y) => `<option value="${y}">${y}</option>`).join('');
+    select.innerHTML = years.available.map((y) => `<button type="button" class="year-pill" value="${y}" aria-pressed="false">${y}</button>`).join('');
     const checkedYears = () => years.available.filter((y) => document.getElementById(`year-${y}`)?.checked);
     year = defaultYear(years.available, checkedYears());
-    select.addEventListener('change', () => { year = Number(select.value); render(); });
+    render();
+    select.addEventListener('click', (e) => {
+        const b = e.target.closest?.('button[value]');
+        if (b) { year = Number(b.value); render(); }
+    });
     document.getElementById('year-list')?.addEventListener('change', (e) => {
         const m = /^year-(\d{4})$/.exec(e.target?.id ?? '');
         if (m && e.target.checked && years.available.includes(Number(m[1]))) { year = Number(m[1]); render(); }
