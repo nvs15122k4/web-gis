@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { chipUrl, defaultYear, initTransectImagery, setTransectImagery } from '../../resources/js/transect-imagery';
 
 const markup = (years) => `
-<select id="imagery-year"></select>
+<div id="imagery-year"></div>
 <img id="imagery-img" hidden alt=""><p id="imagery-empty"></p><p id="imagery-caption"></p>
 <div id="year-list">${years.map((y) => `<input type="checkbox" id="year-${y}">`).join('')}</div>`;
 
@@ -32,7 +32,7 @@ describe('ảnh vệ tinh theo năm trong thẻ chi tiết', () => {
 
     it('chỉ liệt kê năm có ảnh và hiện ảnh của năm mặc định', () => {
         initTransectImagery();
-        expect([...document.querySelectorAll('#imagery-year option')].map((o) => o.value)).toEqual(['2018', '2020']);
+        expect([...document.querySelectorAll('#imagery-year button')].map((o) => o.value)).toEqual(['2018', '2020']);
         setTransectImagery('T0007');
         const img = document.getElementById('imagery-img');
         expect(img.getAttribute('src')).toBe('/img/transect/2020/T0007.jpg');
@@ -43,9 +43,7 @@ describe('ảnh vệ tinh theo năm trong thẻ chi tiết', () => {
     it('chọn năm 2018 trong ô chọn thì đổi ảnh', () => {
         initTransectImagery();
         setTransectImagery('T0007');
-        const select = document.getElementById('imagery-year');
-        select.value = '2018';
-        select.dispatchEvent(new Event('change'));
+        document.querySelector('#imagery-year button[value="2018"]').click();
         expect(document.getElementById('imagery-img').getAttribute('src')).toBe('/img/transect/2018/T0007.jpg');
     });
 
