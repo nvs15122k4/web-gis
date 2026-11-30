@@ -1,6 +1,6 @@
 """Bước 10 — Cắt ảnh vệ tinh nhỏ quanh mỗi transect, mỗi năm một ảnh, cho thẻ "Chi tiết transect" của web.
 
-Đầu vào: data/composite/<năm>.tif (4 kênh B03, B08, B11, B12 phản xạ 0–1) và data/transects.json.
+Đầu vào: data/composite/<năm>.tif (4 kênh B03, B08, B11, B12 phản xạ 0–1) và data/transects_web.json (270 transect của DB: ogr2ogr từ bảng transects, EPSG:32648).
 Ảnh màu giả (R=B11 SWIR, G=B08 NIR, B=B03 xanh lục): nước tối, thực vật xanh lục, đất trống hồng/nâu — dễ thấy bờ sông.
 Kéo giãn tương phản theo phân vị 2–98 của TOÀN cảnh từng năm (không theo từng ảnh nhỏ) để các transect cùng năm so sánh được.
 Đầu ra: <out>/<năm>/<mã transect>.jpg (mặc định web/public/img/transect), cùng khung vuông tâm tại điểm giữa transect.
@@ -18,7 +18,7 @@ import config as C
 gdal.UseExceptions()
 
 CHIP_M = 720          # m, cạnh khung vuông (transect dài 600 m + lề)
-SCALE = 2             # phóng 2x (10 m/pixel -> 72 px -> 144 px) để hiển thị rõ
+SCALE = 3             # phóng 3x (10 m/pixel -> 72 px -> 216 px) để hiển thị rõ
 FALSE_COLOR = (2, 1, 0)   # chỉ số kênh trong tệp composite: B11, B08, B03 (BANDS = B03, B08, B11, B12)
 OUT = C.ROOT.parent / "web" / "public" / "img" / "transect"
 LINE_RGB = (255, 82, 36)
@@ -71,7 +71,7 @@ def render_chip(window, limits, line_px):
 
 
 def main(out=OUT, years=None):
-    fc = json.loads((C.DATA / "transects.json").read_text(encoding="utf-8"))
+    fc = json.loads((C.DATA / "transects_web.json").read_text(encoding="utf-8"))
     count = 0
     for y in years or C.YEARS:
         path = C.DATA / "composite" / f"{y}.tif"
