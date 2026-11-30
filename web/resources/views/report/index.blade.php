@@ -7,7 +7,7 @@
         ['2.4', 'Đánh giá độ chính xác và kiểm chứng', 'done', 'Ground truth số hoá 5 ô mẫu (2018, 2022, 2026), RMSE đường bờ 16,73–21,69 m đưa vào U_classify; chọn MNDWI vì sai số đường bờ thấp nhất (18,45 m, so với NDWI 27,83 m và AWEI 60,01 m); đối chiếu chéo ESA WorldCover và Impact Observatory LULC.'],
         ['2.5', 'Tiêu chí phân loại và độ bất định', 'done', 'NSM/EPR/LRR/R² tính bằng Field Calculator của QGIS, kiểm định |LRR| > t × SE (t Student 95%, n − 2 bậc tự do; chuỗi 9 năm t = 2,365), bốn mức biến động, lùi mạnh khi LRR ≤ −2 m/năm và giảm liên tục ≥ 3 mốc năm, U_georef 12 m (2σ) quy về 6 m (1σ).'],
         ['2.6', 'Kiến trúc, cơ sở dữ liệu và giao diện WebGIS', 'done', 'MySQL (người dùng, cấu hình) + PostGIS (không gian), GeoServer WMS (tuỳ chọn, một lớp chung tô màu đường bờ theo năm), Leaflet + Chart.js; giao diện sáng thiết kế v3 theo hệ Transect, hỗ trợ bàn phím và cảm ứng.'],
-        ['3.5', 'Đối chiếu với sạt lở tham chiếu 2019–2020', 'part', 'Nguồn công khai chỉ có lý trình Km, chưa có toạ độ nên dùng vùng cảnh báo ~3,3 km; kết quả hiện không phát hiện đoạn lùi bờ trong vùng này (đã ghi rõ ở trang Phương pháp, mục Sạt lở tham chiếu).'],
+        ['3.5', 'Đối chiếu với sạt lở tham chiếu 2019–2020', 'part', 'Nguồn công khai chỉ có lý trình Km, chưa có toạ độ nên dùng vùng cảnh báo ~3,3 km; kết quả hiện không phát hiện đoạn lùi bờ trong vùng này (đã ghi rõ ở trang Phương pháp, mục Sạt lở tham chiếu). Cần toạ độ điểm sạt từ cơ quan quản lý (Sở Xây dựng/GTVT An Giang, UBND xã Bình Mỹ) để thu hẹp vùng đối chiếu.'],
         ['3.6.2', 'REST API và bảo mật', 'done', 'Sanctum, khoá đăng nhập sau 5 lần sai theo email + IP, token hết hạn sau 480 phút, kiểm tra đầu vào, ghi nhật ký thay đổi ngưỡng; tài khoản demo tạo từ biến môi trường DEMO_*, không để mật khẩu trong mã nguồn.'],
         ['3.6.3', 'Giao diện người dùng', 'done', 'Bản đồ, biểu đồ transect, hotspot, so sánh hai năm, chia sẻ liên kết, tải GeoJSON/CSV, trang Phương pháp và trang Quy trình QGIS (9 bước giải đoán ảnh có hình và chi tiết kỹ thuật), Quản trị ngưỡng, Hướng dẫn và Báo cáo; icon thống nhất ở mọi trang, gợi ý lần đầu vào bản đồ, cài được như ứng dụng (manifest, icon).'],
         ['—', 'Hiệu năng tải trang và API', 'done', 'Gộp mọi năm đường bờ vào một lớp WMS (126 xuống 14 request tile), nhớ tạm 60 giây và gộp yêu cầu GET /api, lớp transect/hotspot và Chart.js chỉ tải khi cần, truy vấn GeoJSON bỏ cột geom nguyên bản, cache asset và nén trên Apache.'],
@@ -229,7 +229,7 @@
     <section id="con-lai">
         <h2>Việc còn lại và rủi ro</h2>
         <ul>
-            <li>Toạ độ chính xác của điểm sạt lở tham chiếu (Km 89+272 / 89+076) chưa có; các số quyết định lấy từ báo chí, chưa đối chiếu bản gốc.</li>
+            <li>Toạ độ chính xác của điểm sạt lở tham chiếu (Km 89+272 / 89+076) chưa có và đang chờ nguồn chính thống; các số quyết định lấy từ báo chí, chưa đối chiếu bản gốc.</li>
             <li>Dữ liệu QGIS chưa phát hiện đoạn lùi bờ quanh vùng sạt lở 2019–2020 (70 transect trong vùng đệm 100 m: 21 bồi, 49 ổn định; hotspot duy nhất T0089 cách khoảng 5,2 km); cần trình bày như hạn chế của phương pháp, không như bằng chứng khớp thực tế.</li>
             <li>Mỗi năm chỉ có một đường bờ mùa khô và số cảnh dùng chênh nhiều giữa các năm (4 đến 13 cảnh), nên chất lượng composite không đồng đều.</li>
             <li>Ground truth mới có 5 ô mẫu; nếu bổ sung thêm ô và năm thì cần đánh giá lại và cập nhật U_classify.</li>
