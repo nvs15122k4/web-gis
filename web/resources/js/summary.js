@@ -37,7 +37,12 @@ export async function loadSummary(onSelectTransect) {
     const rows = Object.entries(t.by_class)
         .map(([c, n]) => `<li><span class="legend-swatch" style="background:${colors[c]}"></span>${CLASS_LABEL[c]}<b data-class="${c}">${n}</b><small>${pct(n, t.total)}%</small></li>`)
         .join('');
-    const link = (x) => (x ? `<a href="#" data-transect="${x.id}">${x.transect_code}</a> (${num(x.lrr_m_per_year)} m/năm)` : UPDATING);
+    // LRR cực trị chưa chắc có ý nghĩa thống kê: ghi kèm mức phân loại để khớp nhãn ở thẻ chi tiết transect.
+    const link = (x) => {
+        if (!x) return UPDATING;
+        const cls = CLASS_LABEL[x.change_class];
+        return `<a href="#" data-transect="${x.id}">${x.transect_code}</a> (${num(x.lrr_m_per_year)} m/năm${cls ? ` · <span data-extreme-class="${x.change_class}">${cls}</span>` : ''})`;
+    };
     const hotLen = s.hotspots.length_m >= 1000 ? `${(s.hotspots.length_m / 1000).toFixed(2)} km` : `${s.hotspots.length_m} m`;
 
     const fact = (label, value, id = '') => `<div><dt>${label}</dt><dd${id ? ` id="${id}"` : ''}>${value}</dd></div>`;
@@ -59,7 +64,7 @@ export async function loadSummary(onSelectTransect) {
         </dl>
         <h3 class="sub-title">Dịch chuyển bờ trung bình theo năm</h3>
         <div class="chart-box short"><canvas id="yearly-chart" aria-label="Biểu đồ dịch chuyển bờ trung bình theo năm"></canvas></div>
-        <p class="hint">Cột đỏ: bờ lùi vào so với năm trước; cột xanh: bờ tiến ra. Trung bình trên các transect có dữ liệu hai năm liền kề.</p>
+        <p class="hint">Cột đỏ: bờ lùi vào so với năm trước; cột xanh: bờ tiến ra. Trung bình trên các transect có dữ liệu hai năm liền kề. Cột Lùi/Bồi trong bảng là số transect dịch chuyển quá 2 m so với năm trước, khác với mức phân loại theo LRR ở trên.</p>
         <div id="yearly-table"></div>`;
     loadYearly(body);
 
