@@ -90,6 +90,7 @@ body.page main.admin.admin-split { justify-items: stretch; align-content: stretc
 .admin-side h1 { margin: 0 0 4px; font-size: 30px; letter-spacing: -.01em; }
 .admin-side .lead { margin: 0 0 14px; font-size: var(--fs-md); line-height: 1.55; color: var(--ink-2); }
 .admin-side .section-title { margin: 22px 0 8px; padding-top: 10px; border-top: 1px solid var(--ink); }
+.jump-map { display: none; }
 .admin-main #attr-close { display: none; }
 .admin-main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(160px, 38%); min-height: 0; min-width: 0; }
 #admin-map { min-height: 200px; background: var(--map-sea); }
@@ -102,6 +103,8 @@ body.page main.admin.admin-split { justify-items: stretch; align-content: stretc
 @media (max-width: 860px) {
     body.page main.admin.admin-split { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 70vh; height: auto; }
     .admin-side { border-right: 0; border-bottom: 1px solid var(--ink); }
+    .jump-map { display: inline-block; margin: 0 0 12px; font: 600 var(--fs-md) var(--font); }
+    .admin-main { scroll-margin-top: var(--appbar-h); }
 }
 
 /* ---- in bản đồ ---- */
