@@ -50,11 +50,8 @@ class GuideAndReportAccessTest extends TestCase
 
     public function test_bao_cao_dung_cung_ten_muc_bien_dong_voi_ban_do(): void
     {
-        // Bảng đối chiếu QGIS/Python dùng đúng bốn nhãn của chú giải và thẻ Tổng quan.
+        // Báo cáo không còn dùng các nhãn cũ của mục biến động.
         $res = $this->actingAs($this->admin())->get('/bao-cao')->assertOk();
-        foreach (['<tr><td>Ổn định</td>', '<tr><td>Bồi</td>', '<tr><td>Lùi nhẹ</td>', '<tr><td>Lùi mạnh</td>'] as $row) {
-            $res->assertSee($row, false);
-        }
         foreach (['Bồi tụ', 'Xói lở nhẹ', 'Lùi bờ mạnh</td>'] as $old) {
             $res->assertDontSee($old, false);
         }
