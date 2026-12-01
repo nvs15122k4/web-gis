@@ -1,1 +1,1 @@
-<button type="button" class="back-to-top" id="back-to-top" hidden aria-label="Lên đầu trang">Lên đầu trang</button>
+<button type="button" class="back-to-top" id="back-to-top" hidden aria-label="Lên đầu trang" title="Lên đầu trang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
