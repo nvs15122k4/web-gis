@@ -86,7 +86,7 @@ export function initMap() {
 function initSidebarToggle(map) {
     const sidebar = document.getElementById('sidebar');
     const toggle = document.getElementById('sidebar-toggle');
-    const mobile = window.matchMedia('(max-width: 640px)');
+    const mobile = window.matchMedia('(max-width: 720px)');
     const setCollapsed = (collapsed) => {
         sidebar.classList.toggle('collapsed', collapsed);
         toggle.setAttribute('aria-expanded', String(!collapsed));
@@ -99,6 +99,7 @@ function initSidebarToggle(map) {
         document.getElementById('legend')?.removeAttribute('open');
     }
     toggle.addEventListener('click', () => setCollapsed(!sidebar.classList.contains('collapsed')));
+    document.getElementById('sidebar-close')?.addEventListener('click', () => { setCollapsed(true); toggle.focus(); });
     map.invalidateSize();
     // Thanh bên trượt mượt nên kích thước bản đồ đổi liên tục: báo cho Leaflet để lớp nền không bị lệch.
     // Gộp vào một lần mỗi khung hình: thanh bên trượt phát ra hàng chục lần đổi kích thước, mỗi lần invalidateSize đều ép bố cục lại.
