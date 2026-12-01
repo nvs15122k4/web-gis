@@ -68,7 +68,8 @@
 .layer-opts input[type=range] { flex: 1; min-width: 60px; accent-color: var(--accent); }
 .layer-opts output { width: 3.2em; text-align: right; font-family: var(--mono); }
 .order-btns { display: inline-flex; gap: 2px; }
-.order-btns .btn { padding: 0 6px; min-height: 24px; text-decoration: none; }
+.order-btns .btn { padding: 0 6px; min-height: 24px; text-decoration: none; background: var(--surface); border-color: var(--control-line); color: var(--ink); }
+.order-btns .btn:hover:not(:disabled) { background: var(--surface-3); }
 @media (pointer: coarse) { .order-btns .btn { min-width: 40px; min-height: 40px; } }
 
 /* ---- popup thuộc tính ---- */
