@@ -1,21 +1,14 @@
-"""Giải đoán lại ảnh bằng QGIS (PyQGIS + Processing) rồi so với kết quả của pipeline Python.
+"""Giải đoán ảnh bằng QGIS (PyQGIS + Processing) để lấy đường bờ chính của pipeline.
 
 Chạy bằng Python HỆ THỐNG có PyQGIS:  python3 qgis_interpret.py [năm ...]
-Với từng ảnh data/composite/<năm>.tif, QGIS tự làm lại toàn bộ chuỗi giải đoán, KHÔNG dùng raster/ngưỡng/đường bờ của Python:
+Với từng ảnh data/composite/<năm>.tif, QGIS tự làm lại toàn bộ chuỗi giải đoán:
   1. native:buffer + gdal:cliprasterbymasklayer  — cắt ảnh theo ranh giới xã đệm 1 km (cùng vùng phân tích với bước 2)
   2. gdal:rastercalculator                       — MNDWI = (Green − SWIR1)/(Green + SWIR1)
   3. Otsu trên histogram do QgsRasterDataProvider.histogram() của QGIS trả về (QGIS không có sẵn thuật toán Otsu)
   4. gdal:rastercalculator + gdal:sieve          — mặt nạ nước, lọc đốm/lỗ nhỏ (thay cho mở hình thái học của Python)
   4b. gdal:fillnodata lấp cụm no-data nhỏ; cụm ≥ 25 pixel: đoạn bờ trong 2 pixel quanh nó bị cắt (native:difference)
   5. gdal:polygonize → giữ vùng nước lớn nhất → native:polygonstolines → native:clip theo ranh giới xã (đệm 100 m)
-So sánh với bản Python ĐÃ LƯU (data/shoreline_python, data/transects_python.json, output/transects_python.json — mốc đối chiếu cố định
-vì đường bờ chính của pipeline nay là bản QGIS, xem config.SHORELINE_ENGINE). Đầu ra output/qgis_interpret.json, dữ liệu trung gian data/qgis/):
-  - ngưỡng Otsu và diện tích nước hai bên;
-  - khoảng cách giữa hai đường bờ (lấy mẫu mỗi 10 m trên đường bờ QGIS, đo tới đường bờ Python);
-  - khoảng cách theo transect (giao điểm gần gốc nhất, như s4_transects.distance) và LRR dựng lại từ đường bờ QGIS,
-    so với LRR của bản chính (output/transects.json).
-Ghi chú phương pháp: Python dò đường bờ bằng contour dưới pixel trên trường chỉ số liên tục, còn QGIS dò theo cạnh pixel của mặt nạ
-nhị phân — hai cách không đồng nhất nên độ lệch cỡ ≤ 1 pixel (10 m) là bình thường.
+Đầu ra: data/qgis/shoreline/<năm>.json (đường bờ), output/qgis_interpret.json (ngưỡng Otsu, diện tích nước, chiều dài đường bờ).
 """
 import json
 import sys
@@ -43,10 +36,7 @@ SIEVE_PX = 500                               # pixel (5 ha) — khớp MIN_HOLE 
 OPEN_M = 50                                  # m — bán kính mở hình thái học (5 px)
 MIN_HOLE_M2 = 50_000                         # m² — lấp lỗ < 5 ha như MIN_HOLE
 MIN_GAP_PX = 25                              # pixel (10 m) — cụm no-data từ 0,25 ha coi là vùng thiếu dữ liệu thật (s3_shoreline.MIN_GAP)
-SAMPLE_STEP = 10                             # m
 MIN_PIECE = 200                              # m — như s3_shoreline.MIN_PIECE
-MIN_POINTS = 3
-DESPIKE_M = 50                               # như config.DESPIKE_M
 
 _proc = None
 
@@ -170,54 +160,6 @@ def interpret_year(year, zone_buf, zone_bank):
     return merged, thr, area_km2
 
 
-def line_distance_stats(qline, pline):
-    """Khoảng cách từ các điểm lấy mẫu mỗi 10 m trên đường bờ QGIS tới đường bờ Python (và ngược lại)."""
-    def sample(g):
-        out = []
-        for part in (g.asGeometryCollection() if g.isMultipart() else [g]):
-            n = max(int(part.length() // SAMPLE_STEP), 1)
-            out += [part.interpolate(i * part.length() / n) for i in range(n + 1)]
-        return out
-    def dists(src, dst):
-        return np.array([p.distance(dst) for p in sample(src)])
-    a, b = dists(qline, pline), dists(pline, qline)
-    return {
-        "qgis_to_python": {"mean_m": round(float(a.mean()), 2), "median_m": round(float(np.median(a)), 2),
-                           "p95_m": round(float(np.percentile(a, 95)), 2), "rmse_m": round(float(np.sqrt((a ** 2).mean())), 2)},
-        "python_to_qgis": {"mean_m": round(float(b.mean()), 2), "median_m": round(float(np.median(b)), 2),
-                           "p95_m": round(float(np.percentile(b, 95)), 2), "rmse_m": round(float(np.sqrt((b ** 2).mean())), 2)},
-        "hausdorff_m": round(float(max(a.max(), b.max())), 2),
-        "within_1px_pct": round(float(((a <= 10).mean() + (b <= 10).mean()) * 50), 1),
-        "within_2px_pct": round(float(((a <= 20).mean() + (b <= 20).mean()) * 50), 1),
-    }
-
-
-def transect_distance(tr, line):
-    """Khoảng cách từ gốc transect tới giao điểm gần nhất với đường bờ (như s4_transects.distance); None nếu không giao."""
-    x = tr.intersection(line)
-    if x.isEmpty():
-        return None
-    pts = [QgsPointXY(p) for p in (x.asMultiPoint() if x.isMultipart() else [x.asPoint()])] if x.type() == 0 else []
-    if not pts:
-        return None
-    o = tr.asPolyline()[0]
-    return round(min(o.distance(p) for p in pts), 2)
-
-
-def lrr(dist):
-    """Despike (lệch > 50 m so với trung vị) rồi hồi quy tuyến tính theo năm — như s5_stats.despike/stats."""
-    vals = [d for d in dist.values() if d is not None]
-    if not vals:
-        return None
-    med = float(np.median(vals))
-    s = sorted((int(y), d) for y, d in dist.items() if d is not None and abs(d - med) <= DESPIKE_M)
-    if len(s) < MIN_POINTS:
-        return None
-    t = np.array([y for y, _ in s], float)
-    d = np.array([v for _, v in s], float)
-    return float(np.polyfit(t, d, 1)[0])
-
-
 def main(years):
     app = QgsApplication([], False)
     QgsApplication.setPrefixPath("/usr", True)
@@ -237,67 +179,26 @@ def main(years):
     zone_buf = run("native:buffer", {"INPUT": reproj, "DISTANCE": ANALYSIS_BUFFER, "DISSOLVE": True, "OUTPUT": "TEMPORARY_OUTPUT"})["OUTPUT"]
     zone_bank = run("native:buffer", {"INPUT": reproj, "DISTANCE": BANK_ZONE, "DISSOLVE": True, "OUTPUT": "TEMPORARY_OUTPUT"})["OUTPUT"]
 
-    py_thr = json.loads((DATA / "water" / "thresholds.json").read_text())
-    transects = json.loads((DATA / "transects_python.json").read_text())["features"]
-    tgeom = {f["properties"]["transect_code"]: QgsGeometry.fromPolylineXY([QgsPointXY(*c) for c in f["geometry"]["coordinates"]])
-             for f in transects}
-    py_stats = {f["properties"]["transect_code"]: (f["properties"].get("stats") or {}).get("lrr_m_per_year")
-                for f in json.loads((OUTPUT / "transects_python.json").read_text())["features"]}
-    py_dist = {f["properties"]["transect_code"]: f["properties"]["distances"] for f in transects}
-
-    per_year, qdist = {}, {c: {} for c in tgeom}
+    per_year = {}
     for y in years:
         if not (DATA / "composite" / f"{y}.tif").exists():
             print(f"{y}: bỏ qua (không có ảnh composite)")
             continue
         qline, thr, area = interpret_year(y, zone_buf, zone_bank)
-        pf = DATA / "shoreline_python" / f"{y}.json"
-        pl = QgsVectorLayer(str(pf), "py", "ogr")
-        pline = QgsGeometry.unaryUnion([f.geometry() for f in pl.getFeatures()])
-        res = {"otsu_qgis": round(thr, 4), "otsu_python": py_thr[str(y)]["mndwi"],
-               "water_area_km2_qgis": round(area, 2), "length_km_qgis": round(qline.length() / 1000, 2),
-               "length_km_python": round(pline.length() / 1000, 2), **line_distance_stats(qline, pline)}
-        # khoảng cách theo transect: QGIS vs Python
-        diffs = []
-        for code, tg in tgeom.items():
-            d = transect_distance(tg, qline)
-            qdist[code][str(y)] = d
-            p = py_dist[code].get(str(y))
-            if d is not None and p is not None:
-                diffs.append(d - p)
-        if diffs:
-            diffs = np.array(diffs)
-            res["transect_offset"] = {"n": int(len(diffs)), "mean_m": round(float(diffs.mean()), 2),
-                                      "mean_abs_m": round(float(np.abs(diffs).mean()), 2),
-                                      "rmse_m": round(float(np.sqrt((diffs ** 2).mean())), 2)}
-        per_year[str(y)] = res
+        per_year[str(y)] = {"otsu_qgis": round(thr, 4), "water_area_km2_qgis": round(area, 2),
+                            "length_km_qgis": round(qline.length() / 1000, 2)}
         out = QgsVectorLayer(f"MultiLineString?crs={CRS}&field=year:integer&field=source:string", "o", "memory")
-        from qgis.core import QgsFeature, QgsVectorFileWriter, QgsProject
+        from qgis.core import QgsFeature, QgsVectorFileWriter
         ft = QgsFeature(out.fields()); ft.setGeometry(qline); ft.setAttributes([y, "qgis"])
         out.dataProvider().addFeature(ft)
         QgsVectorFileWriter.writeAsVectorFormat(out, str(OUT / "shoreline" / f"{y}.geojson"), "utf-8", out.crs(), "GeoJSON")
         os.replace(OUT / "shoreline" / f"{y}.geojson", OUT / "shoreline" / f"{y}.json")
-        print(f"{y}: Otsu QGIS {thr:.4f} / Python {py_thr[str(y)]['mndwi']:.4f} · trung vị cách {res['qgis_to_python']['median_m']} m · "
-              f"≤2 pixel {res['within_2px_pct']}%")
+        print(f"{y}: Otsu QGIS {thr:.4f} · diện tích nước {area:.2f} km² · đường bờ {qline.length() / 1000:.2f} km")
 
-    # LRR từ đường bờ QGIS so với LRR bản chính
-    q_lrr = {c: lrr(d) for c, d in qdist.items()}
-    pairs = [(q_lrr[c], py_stats[c]) for c in tgeom if q_lrr[c] is not None and py_stats.get(c) is not None]
-    trend = None
-    if len(pairs) > 2:
-        q, p = np.array(pairs).T
-        trend = {"n_transects": len(pairs), "pearson_r": round(float(np.corrcoef(q, p)[0, 1]), 3),
-                 "bias_mps": round(float((q - p).mean()), 3), "mae_mps": round(float(np.abs(q - p).mean()), 3),
-                 "rmse_mps": round(float(np.sqrt(((q - p) ** 2).mean())), 3),
-                 "same_sign_pct": round(float((np.sign(q) == np.sign(p)).mean() * 100), 1),
-                 "severe_agree": int(((q <= -2) & (p <= -2)).sum()), "severe_qgis": int((q <= -2).sum()),
-                 "severe_python": int((p <= -2).sum())}
-        print("LRR QGIS vs Python:", trend)
     (OUTPUT / "qgis_interpret.json").write_text(json.dumps({
         "method": "QGIS %s: MNDWI (gdal:rastercalculator) → Otsu (histogram QGIS) → sieve %d px → polygonize → đường bờ" %
                   (__import__("qgis.core", fromlist=["Qgis"]).Qgis.version().split("-")[0], SIEVE_PX),
-        "per_year": per_year, "trend_lrr": trend,
-        "transect_lrr": {c: (round(v, 3) if v is not None else None) for c, v in q_lrr.items()},
+        "per_year": per_year,
     }, ensure_ascii=False, indent=1))
     print("Đã ghi", OUTPUT / "qgis_interpret.json")
     sys.stdout.flush()
