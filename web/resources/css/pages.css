@@ -198,7 +198,7 @@ main.admin { min-height: calc(100vh - var(--appbar-h)); background: var(--canvas
     .doc-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 20px 20px 64px; }
     .doc-toc { position: static; display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 0 0 14px; border-bottom: 1px solid var(--line-strong); }
     .doc-toc-title { width: 100%; margin: 0 0 4px; }
-    .doc-toc a { padding: 2px 0; border-left: 0; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+    .doc-toc a { display: inline-flex; align-items: center; min-height: 40px; padding: 2px 0; border-left: 0; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
     .doc-toc a.is-current { border-left: 0; padding-left: 0; text-decoration-color: var(--ink); }
     .doc h2::before { position: static; display: inline-block; margin-right: 10px; font-size: 22px; min-width: 0; }
     .doc h2 { font-size: 24px; }
@@ -221,6 +221,7 @@ main.admin { min-height: calc(100vh - var(--appbar-h)); background: var(--canvas
     .page-head h1 { font-size: 30px; text-wrap: wrap; }
     .doc { font-size: 16px; }
     .table-wrap table { min-width: 520px; }
+    .table-wrap table:not(:has(th:nth-child(3))) { min-width: 0; }
     .table-wrap caption { text-wrap: pretty; }
     .doc .defs { grid-template-columns: minmax(0, 1fr); }
     .doc .defs dd { border-top: 0; padding-top: 0; }
