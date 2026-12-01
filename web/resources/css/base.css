@@ -136,6 +136,8 @@ input[type=checkbox] { accent-color: var(--accent); }
 @media (pointer: coarse) {
     .btn, .icon-btn, input[type=number], input[type=email], input[type=password], input[type=text], select { min-height: 44px; }
     .icon-btn { min-width: 44px; }
+    /* Safari iOS tự phóng to trang khi bấm vào ô nhập chữ nhỏ hơn 16px */
+    input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]), select, textarea { font-size: 16px !important; }
 }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
