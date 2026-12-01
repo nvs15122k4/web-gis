@@ -117,7 +117,7 @@ Sản phẩm chạy với **một** CSDL Supabase Postgres + PostGIS (kết nố
 **Supabase**
 1. Tạo project, vào *Database > Extensions* bật `postgis` (hoặc để migration tự `CREATE EXTENSION`).
 2. *Project Settings > Database > Connection pooling*: lấy host/user của pooler **Transaction**, cổng **6543** (`DB_PGSQL_HOST`, `DB_PGSQL_USERNAME` dạng `postgres.<ref>`, `DB_PGSQL_PASSWORD`).
-3. Migrate/seed một lần từ máy cá nhân với `.env` trỏ tới Supabase: `php artisan migrate --force && php artisan db:seed --force`, rồi `php artisan webgis:import ../pipeline/output`. Trên môi trường thật, chỉ đặt `DEMO_*` trong `.env` khi cần tài khoản demo và dùng mật khẩu mạnh; `DatabaseSeeder` không tạo `admin@webgis.test` khi `APP_ENV=production`.
+3. Migrate/seed một lần từ máy cá nhân với `.env` trỏ tới Supabase: `php artisan migrate --force && php artisan db:seed --force`, rồi `php artisan webgis:import ../pipeline/data/qgis_gui/giai_doan2/export`. Trên môi trường thật, chỉ đặt `DEMO_*` trong `.env` khi cần tài khoản demo và dùng mật khẩu mạnh; `DatabaseSeeder` không tạo `admin@webgis.test` khi `APP_ENV=production`.
 4. Khác biệt so với MySQL: tìm email/khóa ngưỡng phân biệt hoa thường.
 
 **Vercel** (import repo GitHub, *Root Directory* = `web`, nhánh production = `main`). Build dùng `npm run build`; runtime PHP là `vercel-php` (khai trong `vercel.json`); session/cache/log đã đặt `cookie`/`array`/`stderr`. Biến môi trường cần nhập (*Settings > Environment Variables*):
