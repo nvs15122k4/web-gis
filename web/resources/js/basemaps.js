@@ -192,7 +192,9 @@ export async function initBasemaps(map, vietmapKey = null) {
     const current = names.includes(remembered()) ? remembered() : names[0];
     layers[current].addTo(map);
 
-    L.control.layers(layers, null, { position: 'topright', collapsed: true }).addTo(map);
+    const layerControl = L.control.layers(layers, null, { position: 'topright', collapsed: true }).addTo(map);
+    const toggle = layerControl.getContainer().querySelector('.leaflet-control-layers-toggle');
+    if (toggle) { toggle.title = 'Lớp nền'; toggle.setAttribute('aria-label', 'Lớp nền'); }
     map.on('baselayerchange', (e) => {
         try {
             localStorage.setItem(STORAGE_KEY, e.name);
