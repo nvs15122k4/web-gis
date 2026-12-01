@@ -8,6 +8,7 @@
     border: 1px solid var(--float-line); border-radius: 0; box-shadow: var(--float-shadow);
 }
 .map-search input::placeholder { font-family: var(--serif);  color: var(--ink-3); opacity: 1; }
+.map-search input { text-overflow: ellipsis; }
 .map-search input:focus { border-color: var(--ink); }
 .search-results { margin: 0; padding: 0; list-style: none; max-height: 220px; overflow-y: auto; background: var(--float); border: 1px solid var(--float-line); border-top: 0; box-shadow: var(--float-shadow); }
 .search-results button, .search-results .none { display: block; width: 100%; padding: 7px 12px; text-align: left; font: var(--fs-md) var(--font); color: var(--ink); background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; }
@@ -17,6 +18,7 @@
 .map-actions .tool-btn { width: 32px; height: 32px; display: grid; place-items: center; background: var(--float); border: 1px solid var(--float-line); box-shadow: var(--float-shadow); cursor: pointer; color: var(--ink); }
 .map-actions .tool-btn:hover { background: var(--surface-3); }
 .map-actions .tool-btn[aria-pressed=true] { background: var(--ink); color: var(--float); box-shadow: inset 0 -2px 0 var(--mark); }
+@media (pointer: coarse) { .map-actions .tool-btn { width: 40px; height: 40px; } }
 .map-actions svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 .map-wrap.inspecting .map-actions { right: calc(var(--inspector-w) + 10px); }
@@ -67,6 +69,7 @@
 .layer-opts output { width: 3.2em; text-align: right; font-family: var(--mono); }
 .order-btns { display: inline-flex; gap: 2px; }
 .order-btns .btn { padding: 0 6px; min-height: 24px; text-decoration: none; }
+@media (pointer: coarse) { .order-btns .btn { min-width: 40px; min-height: 40px; } }
 
 /* ---- popup thuộc tính ---- */
 .feature-popup table { border-collapse: collapse; margin: 4px 0; font-size: var(--fs-sm); }
@@ -144,13 +147,17 @@ body.page main.admin.admin-split { justify-items: stretch; align-content: stretc
 .map-wrap.inspecting .map-legend { display: none; }
 
 /* Gợi ý lần đầu trên bản đồ */
-.first-hint { position: absolute; z-index: 800; left: 50%; bottom: calc(var(--timeline-h, 0px) + 16px); transform: translateX(-50%); display: flex; align-items: center; gap: 12px; width: min(560px, calc(100% - 24px)); padding: 10px 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-left: 4px solid var(--accent); box-shadow: 0 4px 16px rgba(0, 0, 0, .18); font-size: var(--fs-sm); }
+.first-hint { position: absolute; z-index: 1060; left: 50%; bottom: calc(var(--timeline-h, 0px) + 16px); transform: translateX(-50%); display: flex; align-items: center; gap: 12px; width: min(560px, calc(100% - 24px)); padding: 10px 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-left: 4px solid var(--accent); box-shadow: 0 4px 16px rgba(0, 0, 0, .18); font-size: var(--fs-sm); }
 .first-hint[hidden] { display: none; }
 .first-hint p { margin: 0; flex: 1; }
 
 /* điện thoại: ô tìm kiếm giãn hết chỗ trống giữa cột công cụ và nút bên phải */
 @media (max-width: 720px) {
     .map-search { left: 56px; right: 64px; width: auto; }
+}
+/* điện thoại nằm ngang: cột nút bên trái rộng hai cột nên ô tìm kiếm lùi sang phải */
+@media (max-height: 520px) and (orientation: landscape) {
+    .map-search { left: calc(var(--grat-l) + 160px); right: 64px; width: auto; max-width: 420px; }
 }
 @media (max-width: 720px) {
     .first-hint { bottom: calc(var(--timeline-h, 0px) + 56px); }

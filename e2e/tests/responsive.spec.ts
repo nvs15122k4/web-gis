@@ -55,6 +55,63 @@ for (const vp of VIEWPORTS) {
     });
 }
 
+test.describe('Điện thoại thật (chạm, nằm ngang)', () => {
+    test.describe('360×640 dọc, cảm ứng', () => {
+        test.use({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
+
+        test('V05 gợi ý lần đầu nằm trên các nút điều khiển bản đồ, không bị thanh công cụ che @responsive', async ({ page }) => {
+            await openMap(page);
+            const hint = page.locator('#first-hint');
+            await expect(hint).toBeVisible();
+            const box = (await hint.boundingBox())!;
+            const topAt = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('#first-hint') !== null, [box.x + 12, box.y + box.height / 2]);
+            expect(topAt).toBe(true);
+        });
+
+        test('V06 danh sách lớp nền mở ra nằm trên ô tìm kiếm và dòng chọn đủ lớn để chạm @responsive', async ({ page }) => {
+            await openMap(page);
+            await page.evaluate(() => (document.querySelector('.leaflet-control-layers-toggle') as HTMLElement).click());
+            const first = page.locator('.leaflet-control-layers-list label').first();
+            await expect(first).toBeVisible();
+            const b = (await first.boundingBox())!;
+            expect(b.height).toBeGreaterThanOrEqual(40);
+            const onTop = await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('.leaflet-control-layers'), [b.x + 20, b.y + b.height / 2]);
+            expect(onTop).toBe(true);
+        });
+
+        test('V07 ô nhập chữ >= 16px (Safari iOS không tự phóng to khi bấm vào) @responsive', async ({ page }) => {
+            await openMap(page);
+            const size = await page.locator('#map-search input').evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+            expect(size).toBeGreaterThanOrEqual(16);
+        });
+
+        test('V08 nút thao tác nổi và nút thứ tự lớp cỡ chạm >= 40px @responsive', async ({ page }) => {
+            await openMap(page);
+            for (const id of ['#map-print', '#attr-toggle']) {
+                const b = (await page.locator(id).boundingBox())!;
+                expect(Math.min(b.width, b.height), id).toBeGreaterThanOrEqual(40);
+            }
+            await page.click('#sidebar-toggle');
+            await openTab(page, 'layers');
+            const order = (await page.locator('.order-btns .btn').first().boundingBox())!;
+            expect(Math.min(order.width, order.height)).toBeGreaterThanOrEqual(40);
+        });
+    });
+
+    test.describe('640×360 nằm ngang, cảm ứng', () => {
+        test.use({ viewport: { width: 640, height: 360 }, hasTouch: true, isMobile: true });
+
+        test('V09 mọi nút công cụ bên trái nằm trọn trong vùng bản đồ, không bị thước thời gian che @responsive', async ({ page }) => {
+            await openMap(page);
+            const mapBottom = await page.evaluate(() => document.getElementById('map')!.getBoundingClientRect().bottom);
+            const bottoms = await page.locator('.leaflet-top.leaflet-left .tool-btn, .leaflet-top.leaflet-left .leaflet-bar a').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().bottom));
+            expect(bottoms.length).toBeGreaterThanOrEqual(8);
+            for (const b of bottoms) expect(b).toBeLessThanOrEqual(mapBottom + 1);
+            expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+        });
+    });
+});
+
 test.describe('Hiệu năng cơ bản', () => {
     test('H01 trang bản đồ: DOMContentLoaded < 3s, dữ liệu API chính < 2s mỗi cuộc gọi', { tag: ['@performance'] }, async ({ page }) => {
         const durations: Record<string, number> = {};
