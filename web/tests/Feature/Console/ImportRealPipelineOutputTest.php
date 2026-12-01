@@ -111,9 +111,9 @@ class ImportRealPipelineOutputTest extends TestCase
         );
         $this->assertSame(1, $s['hotspots']['count']);
         $this->assertSame(2, $s['reference_events']['count']);
-        $this->assertSame('T0006', $s['transects']['max_erosion']['transect_code']);
-        // T0006 có LRR âm nhất nhưng không có ý nghĩa thống kê: thẻ Tổng quan phải ghi "Ổn định", không phải lùi mạnh.
-        $this->assertSame('stable', $s['transects']['max_erosion']['change_class']);
+        // T0006 có LRR âm nhất toàn tuyến (-7,36) nhưng không có ý nghĩa thống kê nên không được làm "lùi nhanh nhất".
+        $this->assertSame('T0015', $s['transects']['max_erosion']['transect_code']);
+        $this->assertSame('mild_erosion', $s['transects']['max_erosion']['change_class']);
         $this->assertSame('T0004', $s['transects']['max_accretion']['transect_code']);
         $this->assertSame('accretion', $s['transects']['max_accretion']['change_class']);
     }
