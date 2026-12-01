@@ -48,7 +48,7 @@
     <a href="#so-lieu">Số liệu chung</a>
     <a href="#tien-do">Tiến độ theo đề cương</a>
     <a href="#moc-thoi-gian">Mốc thời gian</a>
-    <a href="#doi-chieu">Đối chiếu QGIS và Python</a>
+    <a href="#doi-chieu">Lý do chọn QGIS</a>
     <a href="#tinh-nang">Tính năng đã làm</a>
     <a href="#kiem-thu">Kiểm thử</a>
     <a href="#con-lai">Việc còn lại</a>
@@ -125,52 +125,16 @@
     </section>
 
     <section id="doi-chieu">
-        <h2>Đối chiếu QGIS và Python, lý do chọn QGIS</h2>
-        <p>Cùng một đề tài được thực hiện hai lần: một chuỗi script Python tự động (bản tính ban đầu) và một chuỗi làm hoàn toàn bằng giao diện QGIS 3.40
-            (bản dữ liệu chính hiện nay của web). Phần này so sánh hai bản và nêu lý do dùng QGIS làm dữ liệu chính.</p>
+        <h2>Lý do chọn QGIS làm dữ liệu chính</h2>
+        <p>Dữ liệu của web là kết quả làm hoàn toàn bằng giao diện QGIS 3.40 (270 transect). Bản tính ban đầu bằng script Python (267 transect) đã gỡ khỏi nhánh chính,
+            còn lưu ở nhánh <code>backup/ban-python</code> trên GitHub.</p>
 
-        <h3>Đường bờ: hai bản khớp nhau</h3>
-        <div class="table-wrap"><table>
-            <caption>Đường bờ QGIS đối chiếu với đường bờ Python từng năm. Lấy mẫu mỗi 10 m trên đường bờ QGIS, đo tới đường bờ Python.</caption>
-            <tr><th>Năm</th><th>Dài QGIS (km)</th><th>Dài Python (km)</th><th>Trong 10 m</th><th>Trong 20 m</th><th>Lệch TB (m)</th></tr>
-                <tr><td class="code">2018</td><td>15,28</td><td>15,12</td><td>96,8%</td><td>99,5%</td><td>4,0</td></tr>
-                <tr><td class="code">2019</td><td>15,35</td><td>15,25</td><td>96,7%</td><td>99,6%</td><td>4,0</td></tr>
-                <tr><td class="code">2020</td><td>15,12</td><td>14,70</td><td>97,6%</td><td>100,0%</td><td>3,8</td></tr>
-                <tr><td class="code">2021</td><td>15,37</td><td>14,92</td><td>96,6%</td><td>100,0%</td><td>3,7</td></tr>
-                <tr><td class="code">2022</td><td>15,68</td><td>15,13</td><td>81,8%</td><td>93,1%</td><td>8,9</td></tr>
-                <tr><td class="code">2023</td><td>15,10</td><td>15,06</td><td>97,0%</td><td>99,9%</td><td>4,0</td></tr>
-                <tr><td class="code">2024</td><td>15,62</td><td>14,67</td><td>93,1%</td><td>96,9%</td><td>7,3</td></tr>
-                <tr><td class="code">2025</td><td>15,12</td><td>14,71</td><td>94,4%</td><td>99,7%</td><td>4,3</td></tr>
-                <tr><td class="code">2026</td><td>15,22</td><td>14,74</td><td>95,5%</td><td>99,9%</td><td>4,1</td></tr>
-        </table></div>
-        <p class="hint">Hai năm lệch nhiều nhất là 2022 và 2024. Cảnh 04/02/2022 mang cờ <code>boa_offset_applied = False</code> nên phải trừ 1000 riêng cho cảnh này trong QGIS;
-            nguồn ảnh cũng khác (QGIS dùng COG Earth Search, bản Python dùng composite Planetary Computer).</p>
-
-        <h3>Transect và thống kê biến động</h3>
-        <p class="hint">Có hai bản để so: <strong>bản Python</strong> là chuỗi script chạy trọn từ đầu (đường bờ contour dưới pixel, bảng dưới đây),
-            và <strong>bản hiển thị trước đó trên web</strong> (266 transect, 4 lùi mạnh) dùng đường bờ giải đoán bằng script QGIS với transect dựng bằng Python.
-            Bản QGIS so với bản hiển thị trước đó: RMSE LRR 1,39 m/năm, 164 trong 261 transect ghép được cùng nhóm (trang Quy trình QGIS, bước 9, dùng so sánh này).</p>
-        <div class="table-wrap"><table>
-            <caption>Kết quả transect của hai bản.</caption>
-            <tr><th>Chỉ tiêu</th><th>QGIS (dữ liệu chính)</th><th>Python (đối chiếu)</th></tr>
-            <tr><td>Số transect</td><td>270</td><td>267</td></tr>
-            <tr><td>Ổn định</td><td>209</td><td>167</td></tr>
-            <tr><td>Bồi</td><td>52</td><td>81</td></tr>
-            <tr><td>Lùi nhẹ</td><td>8</td><td>18</td></tr>
-            <tr><td>Lùi mạnh</td><td>1</td><td>1</td></tr>
-            <tr><td>LRR trung bình (m/năm)</td><td>0,389</td><td>0,408</td></tr>
-        </table></div>
-        <p>Trên 262 transect có mặt ở cả hai bản, RMSE của LRR là 1,39 m/năm (sai lệch trung bình +0,03; trung vị trị tuyệt đối 0,74 m/năm) và 156 transect có cùng nhóm biến động.
-            Phần lớn chênh lệch đến từ cách dựng baseline và hướng transect, không phải từ đường bờ: bản Python xác định phía đất bằng mặt nạ nước,
-            bản QGIS xác định bằng mắt và quy tắc hình học. Khoảng cách baseline đến đường bờ vì thế lệch khoảng 20–40 m, đầu tuyến
-            T0001–T0007 giao điểm gần nhất nhảy giữa khoảng 115 m và 350 m giữa các năm. Cả hai bản đều chỉ có 1 transect lùi mạnh.</p>
-
-        <h3>Vì sao chọn QGIS làm dữ liệu chính</h3>
+        <h3>Vì sao chọn QGIS</h3>
         <ul>
             <li><strong>Đúng yêu cầu của đề tài.</strong> Dữ liệu không gian phải làm bằng phần mềm GIS chuyên dụng và kiểm tra được; trong QGIS mọi bước là một hộp thoại có tham số
                 và có ảnh chụp, người đọc dựng lại được mà không cần hiểu mã nguồn.</li>
             <li><strong>Truy vết từng bước.</strong> Mỗi năm có 28–50 ảnh chụp và một file <code>BUOC.md</code> ghi tham số; Processing ghi cả lệnh GDAL tương đương dưới mỗi hộp thoại.</li>
-            <li><strong>Kết quả không kém.</strong> Đường bờ khớp bản Python 93–98% trong 10 m (trừ 2022: 82%), độ dài 15,1–15,7 km mỗi năm.</li>
+            <li><strong>Tiêu chí kiểm định chốt trước.</strong> Ngưỡng ý nghĩa thống kê dùng t Student (n = 9 năm thì t = 2,365), không chỉnh theo kết quả.</li>
             <li><strong>Có thể kiểm bằng mắt.</strong> Mỗi lớp trung gian (MNDWI, mặt nạ nước, đa giác nước lớn nhất) mở được trong QGIS để soát lỗi, như khi phát hiện cảnh 2022 còn offset 1000
                 và lỗi tràn số khi che mây.</li>
         </ul>
@@ -179,8 +143,8 @@
         <ul>
             <li>QGIS 3.40 không có công cụ Otsu: ngưỡng nước được tính riêng trên histogram của ảnh MNDWI rồi nhập vào Raster Calculator; histogram trong QGIS dùng để đối chiếu bằng mắt.</li>
             <li>Bảng hệ số t Student được nhúng trong biểu thức Field Calculator (làm tròn 3 chữ số); hotspot một transect là đoạn thẳng 50 m thay vì vùng đệm.</li>
-            <li>Chạy lại từ đầu cho 9 năm mất nhiều giờ thao tác tay, trong khi chuỗi Python chạy trọn trong vài phút; vì vậy bản Python vẫn được giữ để kiểm tra nhanh khi đổi tham số.</li>
-            <li>Baseline và hướng transect dựng thủ công nên lệch bản Python như đã nêu; kết quả LRR từng transect chỉ nên đọc theo nhóm biến động, không nên so tuyệt đối từng mét.</li>
+            <li>Chạy lại từ đầu cho 9 năm mất nhiều giờ thao tác tay.</li>
+            <li>Baseline và hướng transect dựng thủ công (xác định phía đất bằng mắt); kết quả LRR từng transect chỉ nên đọc theo nhóm biến động, không nên so tuyệt đối từng mét.</li>
         </ul>
     </section>
 
