@@ -29,9 +29,11 @@ class SummaryController extends Controller
                          AVG(lrr_m_per_year) AS mean_lrr, AVG(epr_m_per_year) AS mean_epr')
             ->first();
 
+        // Lùi nhanh nhất chỉ xét transect lùi có ý nghĩa thống kê: LRR âm nhất toàn tuyến có thể chỉ là nhiễu (xếp "Ổn định").
         $extreme = fn (string $dir) => ShorelineChangeStat::query()
             ->join('transects as t', 't.id', '=', 'shoreline_change_stats.transect_id')
             ->whereNotNull('lrr_m_per_year')
+            ->when($dir === 'asc', fn ($q) => $q->where('shoreline_change_stats.is_significant', true)->where('lrr_m_per_year', '<', 0))
             ->orderBy('lrr_m_per_year', $dir)
             ->first(['t.id', 't.transect_code', 'lrr_m_per_year', 'shoreline_change_stats.change_class']);
 
@@ -71,8 +73,8 @@ class SummaryController extends Controller
     }
 
     /**
-     * Transect có LRR nhỏ/lớn nhất kèm mức phân loại: LRR cực trị chưa chắc có ý nghĩa thống kê
-     * (vd. bị xếp "Ổn định"), nên giao diện phải nói rõ mức để không mâu thuẫn với thẻ chi tiết transect.
+     * Transect lùi nhanh nhất (chỉ trong nhóm có ý nghĩa thống kê) và bồi nhanh nhất, kèm mức phân loại
+     * để giao diện khớp với thẻ chi tiết transect.
      */
     private function transect(?ShorelineChangeStat $row): ?array
     {
