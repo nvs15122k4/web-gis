@@ -13,6 +13,12 @@
 @include('partials.nav', ['withSidebarToggle' => true])
 <div class="app">
     <aside class="sidebar" id="sidebar" aria-label="Bảng điều khiển">
+        <div class="sheet-bar">
+            <button type="button" class="sheet-close" id="sidebar-close" aria-label="Đóng bảng điều khiển" aria-controls="sidebar">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                <span>Đóng</span>
+            </button>
+        </div>
         <div class="rail tabs" role="tablist" aria-label="Chức năng" aria-orientation="vertical">
             <button type="button" role="tab" class="tab" id="tab-overview" data-tab="overview" aria-controls="panel-overview" aria-selected="true">
                 <span>Tổng quan</span>

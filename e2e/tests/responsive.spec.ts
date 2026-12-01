@@ -149,3 +149,24 @@ test.describe('Hiệu năng cơ bản', () => {
         expect(api.filter((p) => p === '/api/summary')).toHaveLength(1);
     });
 });
+
+test.describe('Nút đóng bảng điều khiển trên điện thoại', () => {
+    test('V10 điện thoại: bảng mở ra có nút Đóng riêng, bấm là ẩn bảng', { tag: ['@responsive'] }, async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await openMap(page);
+        await page.click('#sidebar-toggle');
+        await expect(page.locator('#sidebar')).not.toHaveClass(/collapsed/);
+        const close = page.locator('#sidebar-close');
+        await expect(close).toBeVisible();
+        expect((await close.boundingBox())!.height).toBeGreaterThanOrEqual(40);
+        await close.click();
+        await expect(page.locator('#sidebar')).toHaveClass(/collapsed/);
+        await expect(page.locator('#sidebar-toggle')).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    test('V11 máy tính: không hiện nút Đóng của bảng trượt', { tag: ['@responsive'] }, async ({ page }) => {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await openMap(page);
+        await expect(page.locator('#sidebar-close')).toBeHidden();
+    });
+});
