@@ -28,7 +28,7 @@
 .leaflet-left .leaflet-control { margin-left: calc(var(--grat-l) + 10px); }
 .leaflet-bottom .leaflet-control { margin-bottom: 0; }
 .leaflet-bottom { margin-bottom: var(--grat-b); }
-.leaflet-top.leaflet-right { transition: right .18s var(--ease); }
+.leaflet-top.leaflet-right { z-index: 1010; transition: right .18s var(--ease); }
 
 /* nền bản đồ: bảng chọn gọn */
 .leaflet-control-layers { color: var(--ink); font: var(--fs-sm) var(--font); }
@@ -140,7 +140,7 @@
 .year-pill[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
 .year-pill:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 1px; }
 .imagery-frame { position: relative; width: 100%; aspect-ratio: 1; border: 1px solid var(--line-strong); background: var(--surface-2); }
-.imagery-frame img { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: auto; }
+.imagery-frame img { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
 .imagery-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); color: var(--ink-3); }
 .imagery-legend li { display: flex; align-items: center; gap: 5px; }
 .imagery-legend i { width: 10px; height: 10px; border: 1px solid var(--line-strong); }
@@ -240,7 +240,28 @@
     .leaflet-control-attribution { max-width: 60vw; }
 }
 
+/* Điện thoại nằm ngang: bản đồ chỉ cao ~250px, cột nút bên trái xếp thành hai cột (hai nhóm nút cạnh nhau) để không bị thước thời gian che mất nút đo. */
+/* Điện thoại thấp (vd. 360×640): cột nút bên trái dài tới sát đáy nên chú giải lùi sang phải để nút ⌂ không che chữ. */
+@media (max-width: 640px) and (max-height: 720px) and (orientation: portrait) {
+    .map-legend { left: 56px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+    .leaflet-top.leaflet-left { display: flex; flex-flow: column wrap; align-items: flex-start; align-content: flex-start; max-height: calc(100% - 8px); }
+    .leaflet-top.leaflet-left .leaflet-control { float: none; margin-top: 6px; }
+    .leaflet-top.leaflet-left .float-toolbar { grid-auto-flow: column; order: 3; }
+}
+
+/* Điện thoại nằm ngang rộng (vd. 844×390): thu thanh trên và thước thời gian để bản đồ cao hơn. */
+@media (max-height: 520px) and (orientation: landscape) {
+    :root { --appbar-h: 44px; --timeline-h: 56px; }
+    .timeline-head { width: auto; flex-direction: row; align-items: center; padding: 0 10px; }
+    .timeline-title { display: none; }
+    .timeline-play { height: 32px; }
+}
 @media (pointer: coarse) {
+    .leaflet-control-attribution a { display: inline-block; padding: 13px 3px; margin: -13px 0; }
+    .leaflet-control-layers label { min-height: 40px; margin: 0; }
+    .leaflet-control-layers-expanded { padding: 4px 12px; }
     .leaflet-bar a, .leaflet-touch .leaflet-bar a { width: 40px; height: 40px; line-height: 40px; }
     .leaflet-control.vn-fit { width: 40px; height: 40px; line-height: 40px; }
     .map-legend summary { min-height: 44px; }
