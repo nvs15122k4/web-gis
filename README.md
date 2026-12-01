@@ -5,6 +5,8 @@
 ![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
 ![PostGIS](https://img.shields.io/badge/PostGIS-3-336791?logo=postgresql&logoColor=white)
 ![GeoServer](https://img.shields.io/badge/GeoServer-2.27-2C8EBB)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20PostGIS-3FCF8E?logo=supabase&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-vercel--php-000000?logo=vercel&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 
 Hệ thống WebGIS theo dõi biến động đường bờ sông Hậu tại xã Bình Mỹ (An Giang) giai đoạn 2018–2026 từ ảnh vệ tinh
@@ -32,7 +34,7 @@ nóng xói lở và hiển thị trên bản đồ web tương tác.
 ![Bản đồ tổng quan](docs/minh_chung/giao_dien_moi_v3/01_ban_do_tong_quan.png)
 
 *Thẻ **Tổng quan** (cột bên trái): 270 transect theo mức biến động (bồi / ổn định / lùi nhẹ / lùi mạnh), tỉ lệ đang lùi bờ, LRR trung bình, số transect có ý nghĩa thống kê,
-transect lùi/bồi mạnh nhất (bấm mã để phóng tới), hotspot, sạt lở tham chiếu và biểu đồ dịch chuyển bờ trung bình theo năm. Trên bản đồ: ô tìm mã transect hoặc toạ độ,
+transect **lùi nhanh nhất có ý nghĩa thống kê** và bồi mạnh nhất (bấm mã để phóng tới; hiện T0015, −2,83 m/năm — T0006 lùi −7,36 m/năm nhưng chưa có ý nghĩa nên không được chọn), hotspot, sạt lở tham chiếu và biểu đồ dịch chuyển bờ trung bình theo năm. Trên bản đồ: ô tìm mã transect hoặc toạ độ,
 thanh công cụ (phóng to/thu nhỏ, định vị, toàn khung, chọn, đo đường, đo diện tích, xoá), nút lớp nền, **in bản đồ** và **bảng thuộc tính**, chú giải thu gọn ở góc dưới phải, dải năm 2018–2026 ở đáy
 (bấm một năm để bật/tắt đường bờ, nút **Phát** chạy lần lượt). Lần đầu vào có hộp gợi ý ngắn. Nền bản đồ tự phục vụ trên GeoServer.*
 
@@ -80,7 +82,7 @@ Ba trang dài nên mỗi ảnh chụp được cắt thành các phần theo th�
 | Phương thức | Đường dẫn | Mô tả |
 |---|---|---|
 | GET | `/api/status` | Tình trạng MySQL, PostGIS, GeoServer và số bản ghi |
-| GET | `/api/summary` | Thống kê theo mức biến động, transect lùi/bồi mạnh nhất, hotspot, sạt lở tham chiếu |
+| GET | `/api/summary` | Thống kê theo mức biến động, transect lùi nhanh nhất (chỉ xét LRR < 0 và có ý nghĩa thống kê) / bồi mạnh nhất, hotspot, sạt lở tham chiếu |
 | GET | `/api/shorelines` | Đường bờ theo năm |
 | GET | `/api/transects`, `/api/transects/{id}`, `/api/transects/{id}/history` | Transect, chi tiết, chuỗi khoảng cách theo năm |
 | GET | `/api/erosion-hotspots` | Đoạn lùi bờ mạnh |
@@ -108,6 +110,16 @@ nền ảnh tổng hợp Sentinel-2, hệ toạ độ WGS 84 / UTM 48N, xuất 3
 
 ## Kiến trúc
 
+Hai cách chạy, cùng một mã nguồn (chọn bằng `.env`):
+
+| | **Triển khai (production)** | **Cục bộ (phát triển / E2E)** |
+|---|---|---|
+| Ứng dụng | Vercel (runtime `vercel-php`, vùng `sin1`) | `php artisan serve` |
+| CSDL | **Một** Supabase Postgres + PostGIS (kết nối `pgsql`): bảng người dùng/ngưỡng/nhật ký và bảng không gian cùng nằm trong đó | MySQL (người dùng, cấu hình) + PostgreSQL/PostGIS (không gian), dựng bằng `docker compose` |
+| Bản đồ | Vẽ GeoJSON từ `/api/*` (GeoServer không bắt buộc) | GeoServer WMS/WFS phục vụ lớp và nền bản đồ |
+| Phiên / cache / log | `cookie` / `array` / `stderr` (khai trong `vercel.json`) | `file` |
+| Giám sát | UptimeRobot gọi `/healthz` mỗi 5 phút | — |
+
 ```mermaid
 flowchart LR
     S2[(Sentinel-2 L2A<br/>STAC)] --> P[QGIS 3.40<br/>làm bằng giao diện]
@@ -115,11 +127,13 @@ flowchart LR
     subgraph web/ [web/ — Laravel]
         I --> PG[(PostGIS<br/>dữ liệu không gian)]
         API[REST API] --> PG
-        API --> MY[(MySQL<br/>người dùng, cấu hình)]
+        API --> MY[(Người dùng, ngưỡng, nhật ký<br/>MySQL cục bộ / cùng Supabase)]
     end
-    PG --> GS[GeoServer<br/>WMS + WFS]
+    PG --> GS[GeoServer WMS + WFS<br/>tuỳ chọn, chủ yếu cục bộ]
     GS --> UI[Leaflet + Chart.js]
     API --> UI
+    V[Vercel] -.chạy.-> API
+    SB[(Supabase<br/>Postgres + PostGIS)] -.thay PG và MY.-> API
 ```
 
 Web chỉ **đọc** kết quả: mọi chỉ số được tính sẵn trong QGIS (Field Calculator), Laravel không tính lại. Chuỗi script Python ở `pipeline/` được giữ làm bản đối chiếu.
@@ -137,7 +151,7 @@ Web chỉ **đọc** kết quả: mọi chỉ số được tính sẵn trong QG
 | Thành phần | Công nghệ | Tài liệu |
 |---|---|---|
 | Dữ liệu | QGIS 3.40 (chính); Python, rasterio, xarray, geopandas, scikit-image (đối chiếu) | [`pipeline/README.md`](pipeline/README.md) |
-| Web | Laravel 13, PostGIS, MySQL, GeoServer, Leaflet, Chart.js, Tailwind CSS | [`web/README.md`](web/README.md) |
+| Web | Laravel 13, Leaflet, Chart.js, Tailwind CSS; CSDL Supabase Postgres + PostGIS (triển khai) hoặc MySQL + PostGIS (cục bộ); GeoServer (tuỳ chọn); Vercel (hosting) | [`web/README.md`](web/README.md) |
 | E2E | Playwright (Chromium, Firefox, WebKit) | [`web/README.md#5-kiểm-thử`](web/README.md#5-kiểm-thử) |
 
 ## Cài đặt nhanh
@@ -167,6 +181,30 @@ Chỉ cần xem giao diện, không dùng GeoServer: bỏ hai lệnh `build_base
 Muốn có sẵn tài khoản demo, điền `DEMO_*` trong `.env` trước khi `db:seed` rồi đăng nhập tại `/dang-nhap` (xem mục [Tài khoản kiểm thử](#tài-khoản-kiểm-thử)).
 
 Dựng lại dữ liệu từ ảnh gốc bằng QGIS: xem ghi chú từng bước `pipeline/data/qgis_gui/<năm>/BUOC.md` và ảnh chụp trong `docs/minh_chung/qgis/`; bản script Python: xem [`pipeline/README.md`](pipeline/README.md) và mục [Tái lập kết quả thực nghiệm](#tái-lập-kết-quả-thực-nghiệm).
+
+## Các lệnh chạy theo môi trường
+
+Cấu hình qua `web/.env` (mẫu `web/.env.example`); Laravel chọn kết nối bằng `DB_CONNECTION` (`pgsql` = Supabase hoặc PostGIS một CSDL, `mysql` = chế độ cục bộ hai CSDL). Mọi lệnh `php artisan` chạy trong `web/`.
+
+| Môi trường | Chuẩn bị | Chạy |
+|---|---|---|
+| **Cục bộ** (dev) | `docker compose up -d`; trong `.env` bỏ comment khối "Chế độ cục bộ"; `php artisan migrate --seed`; `php artisan webgis:import ../pipeline/data/qgis_gui/giai_doan2/export` | `php artisan serve` (http://127.0.0.1:8000) và `npm run dev` (Vite, hot reload) |
+| **Cục bộ + GeoServer** | thêm `set -a && . ./.env && set +a`, `python3 geoserver/basemap/build_basemap.py`, `geoserver/provision.sh songhau webgis_spatial`, đặt `GEOSERVER_URL=http://localhost:8080/geoserver` | như trên |
+| **Cục bộ trỏ Supabase** | `.env` giữ `DB_CONNECTION=pgsql`, `DB_PGSQL_*` của pooler (cổng 6543, `DB_PGSQL_SSLMODE=require`, `DB_PGSQL_SCHEMA=public,extensions`) hoặc một `DB_PGSQL_URL` | `php artisan migrate --force && php artisan db:seed --force && php artisan webgis:import ../pipeline/data/qgis_gui/giai_doan2/export` (chạy một lần) |
+| **Vercel** (production) | nhập biến môi trường ở *Settings > Environment Variables* (`APP_KEY`, `APP_URL`, `DB_PGSQL_*`; tuỳ chọn `GEOSERVER_*`, `VIETMAP_API_KEY`) | push lên `main`, Vercel tự build (`npm run build && rm -f public/index.php`); kiểm tra `https://<tên-miền>/healthz` |
+| **E2E / kiểm thử** | `.env.e2e` (cổng 8010, CSDL `webgis_app_e2e`, `webgis_spatial_e2e`); PHPUnit dùng `webgis_app_test`, `webgis_spatial_test` | `cd e2e && npx playwright test` (song song: `E2E_SLOT=a ...`); `php artisan test`; `npm run test:js` |
+
+Lệnh hay dùng:
+
+```bash
+php artisan key:generate --show     # sinh APP_KEY (dán vào Vercel)
+php artisan migrate:fresh --seed    # dựng lại CSDL cục bộ (xoá dữ liệu!)
+php artisan webgis:import <thư mục> # nạp lại dữ liệu QGIS
+php artisan config:clear && php artisan optimize:clear   # xoá cache cấu hình khi đổi .env
+npm run build                       # build giao diện (chạy cả scripts/build-colors.mjs)
+curl -s http://127.0.0.1:8000/api/status   # kiểm tra MySQL, PostGIS, GeoServer
+curl -s https://<tên-miền>/healthz          # kiểm tra bản đã triển khai
+```
 
 ## Kiểm thử
 
@@ -223,11 +261,17 @@ Tài khoản cố định của bộ kiểm thử tự động (`admin@webgis.te
 `ThresholdConfigSeeder` nạp ngưỡng mặc định `min_erosion_rate = 1.0` (m/năm). `E2eFixtureSeeder` dựng dữ liệu tổng hợp cố định (10 transect T01–T10, 2018–2026, thiếu năm 2022) cho Playwright/PHPUnit, không dùng chung CSDL phát triển.
 Đăng nhập sai 5 lần theo email hoặc IP sẽ bị khoá tạm (HTTP 429); token Sanctum hết hạn sau 480 phút (`SANCTUM_TOKEN_EXPIRATION`).
 
+## Triển khai: Supabase + Vercel
+
+Bản đang chạy dùng **Supabase** (một CSDL Postgres + PostGIS, qua pooler Transaction cổng 6543, SSL bắt buộc) và **Vercel** (import repo, *Root Directory* = `web`, nhánh `main`). `vercel.json` đã khai: runtime `vercel-php@0.8.0` (PHP 8.4), vùng `sin1` (cùng vùng Supabase để giảm độ trễ), build `npm run build`, cache bất biến cho `/build/assets`, cache dài cho icon, ảnh và `/data`. GeoServer **không** chạy trên Vercel: để trống `GEOSERVER_URL` thì bản đồ vẽ GeoJSON từ `/api/*`, ẩn liên kết WMS/WFS ở `/gioi-thieu`, `/api/status` trả `geoserver: null`. UptimeRobot theo dõi `/healthz` (200 khi `SELECT 1` thành công, 503 khi mất CSDL).
+
+Các bước (tạo project, biến môi trường, nạp dữ liệu): xem [`web/README.md` mục 6](web/README.md#6-triển-khai-supabase--vercel--uptimerobot). Nạp dữ liệu một lần từ máy cá nhân với `.env` trỏ tới Supabase: `php artisan migrate --force && php artisan db:seed --force && php artisan webgis:import ../pipeline/data/qgis_gui/giai_doan2/export`.
+
 ## Cấu trúc cơ sở dữ liệu
 
-Hai CSDL, theo các migration trong `web/database/migrations/`.
+Theo các migration trong `web/database/migrations/`. Khi triển khai, **mọi bảng nằm trong một CSDL Supabase Postgres** (kết nối `pgsql`); khi chạy cục bộ thì tách thành MySQL (nhóm bảng ứng dụng) và PostgreSQL/PostGIS (nhóm bảng không gian). Khác biệt: tìm email/khoá ngưỡng trên Postgres phân biệt hoa thường.
 
-**MySQL** (người dùng và cấu hình):
+**Bảng ứng dụng** (MySQL cục bộ, hoặc cùng Supabase):
 
 | Bảng | Cột chính |
 |---|---|
@@ -237,7 +281,7 @@ Hai CSDL, theo các migration trong `web/database/migrations/`.
 | `personal_access_tokens` | token Sanctum |
 | `sessions`, `password_reset_tokens`, `cache`, `jobs` | bảng hệ thống của Laravel |
 
-**PostgreSQL/PostGIS** (không gian, hình học EPSG:4326, chỉ mục GiST trên `geom`; thư mục `migrations/pgsql/`):
+**Bảng không gian** (PostgreSQL/PostGIS, hình học EPSG:4326, chỉ mục GiST trên `geom`; thư mục `migrations/pgsql/`):
 
 | Bảng / view | Nội dung |
 |---|---|
@@ -335,7 +379,7 @@ Bảng kết quả (F1, IoU, RMSE, phân loại) ở mục [Kết quả thực n
 
 ## Đối chiếu với đề cương và yêu cầu
 
-Đối chiếu bản web đang chạy (chụp ngày 23/11/2026, dữ liệu 267 transect, trước khi chuyển sang đường bờ QGIS) với đề cương đồ án (mục 2.1, 2.5, 3.5–3.7) và
+Đối chiếu bản web (dữ liệu 270 transect dựng bằng QGIS; các ghi chú về 267 transect trong bảng dưới là của lần đối chiếu 23/11/2026, trước khi chuyển sang đường bờ QGIS) với đề cương đồ án (mục 2.1, 2.5, 3.5–3.7) và
 `docs/tai-lieu/yeu-cau.txt`.
 
 **Đã đáp ứng:** nền bản đồ; đường bờ 2018–2026 bật/tắt và so sánh hai năm; transect và hotspot tô màu theo mức biến động;
@@ -352,7 +396,7 @@ API từ PostGIS; WMS/WFS qua GeoServer; MySQL lưu người dùng, ngưỡng, n
 | 4 | Bật/tắt "ranh giới AOI" trong bảng lớp (2.5) | AOI luôn hiển thị (nét đứt), có trong chú giải nhưng **không có công tắc** | |
 | 5 | WFS phục vụ chọn đối tượng và lọc (2.5) | Việc chọn transect và lọc đi qua REST API của Laravel; WFS được công bố và kiểm tra nhưng giao diện không gọi | |
 | 6 | API dùng `ST_Distance`, `ST_Intersection` để tính sẵn (2.5) | Chỉ truy vấn tổng hợp hotspot dùng hàm không gian; chỉ số do pipeline tính sẵn, Laravel không tính lại | Phù hợp nguyên tắc "web chỉ đọc" |
-| 7 | Sạt lở tham chiếu 2019–2020 làm dữ liệu kiểm chứng | 2 sự kiện, vị trí số hoá từ nguồn báo chí/UBND tỉnh, có vùng cảnh báo ~3,3 km; 0/2 sự kiện có hotspot trong 500 m (hotspot gần nhất, T0089, cách khoảng 5,2 km); vùng này có 74 transect trong 300 m, đều ổn định hoặc bồi. Kết quả nêu như hạn chế của phương pháp, không phải bằng chứng khớp thực tế | Chưa có dữ liệu thật từ UBND xã hay Ban chỉ huy PCTT-TKCN An Giang (yêu cầu liên hệ) |
+| 7 | Sạt lở tham chiếu 2019–2020 làm dữ liệu kiểm chứng | 2 sự kiện, vị trí số hoá từ nguồn báo chí/UBND tỉnh, có vùng cảnh báo ~3,3 km; 0/2 sự kiện có hotspot trong 500 m (số liệu lần đối chiếu 23/11; hotspot hiện tại là T0089); vùng này có 74 transect trong 300 m, đều ổn định hoặc bồi. Kết quả nêu như hạn chế của phương pháp, không phải bằng chứng khớp thực tế | Chưa có dữ liệu thật từ UBND xã hay Ban chỉ huy PCTT-TKCN An Giang (yêu cầu liên hệ) |
 | 8 | Chọn chỉ số nước theo F1 trung bình, hoà thì xét RMSE | F1 tốt nhất là `awei` (0,9457), nhưng chỉ số mặc định đang dùng `mndwi` (0,9456); chưa có bước xét RMSE trong mã | Chênh không đáng kể |
 | 9 | (không có trong đề cương) | Có thêm `/gioi-thieu`, `/huong-dan`, `/bao-cao`, liên kết chia sẻ, xuất GeoJSON/CSV, nền tự phục vụ, giao diện di động | Bổ sung ngoài phạm vi |
 
