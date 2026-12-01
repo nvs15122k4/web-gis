@@ -254,7 +254,7 @@ Hai CSDL, theo các migration trong `web/database/migrations/`.
 
 Trích từ dữ liệu dựng bằng QGIS (`pipeline/data/qgis_gui/giai_doan2/export/*.geojson`) đã nạp vào web. Số liệu của bản script Python cũ nằm ở `pipeline/output/*.json`, dùng đối chiếu.
 
-**Tổng quan** (`/api/summary`): 270 transect, chỉ số nước `mndwi`, 1 hotspot, LRR trung bình 0,389 m/năm (trung vị 0,269). Toàn bộ chuỗi (ảnh → đường bờ → transect → thống kê) làm bằng giao diện QGIS; bản Python cũ (contour dưới pixel) giữ ở `data/shoreline_python/` làm mốc đối chiếu.
+**Tổng quan** (`/api/summary`): 270 transect, chỉ số nước `mndwi`, 1 hotspot, LRR trung bình 0,389 m/năm (trung vị 0,269). Toàn bộ chuỗi (ảnh → đường bờ → transect → thống kê) làm bằng giao diện QGIS. Bản Python cũ (267 transect) đã gỡ khỏi `main`, còn lưu ở nhánh `backup/ban-python`.
 
 | Lớp biến động | Số transect |
 |---|---|
@@ -267,9 +267,8 @@ Tiêu chí chốt trước khi chạy lại (không chỉnh theo kết quả): c
 lùi mạnh khi có ý nghĩa, LRR ≤ −2 m/năm và khoảng cách giảm liên tục ≥ 3 mốc năm liền nhau; R² &lt; 0,3 chỉ là cờ chất lượng.
 Trước đó dùng z = 1,96 và ngưỡng M − S = −1,804 m/năm (tính trên chính kết quả, hậu nghiệm): 124 transect có ý nghĩa, 3 lùi mạnh, 2 hotspot.
 Hotspot (`hotspots.geojson`, giai đoạn 2018–2026): 1 đoạn — T0089 (1 transect, ~50 m, tốc độ lùi 2,83 m/năm).
-So với bản hiển thị trước đó (266 transect, 4 lùi mạnh, 3 hotspot) và bản Python (267 transect, 1 lùi mạnh): LRR QGIS lệch bản trước đó RMSE 1,39 m/năm, 164 trong 261 transect ghép được cùng nhóm. Phần lớn chênh lệch đến từ cách dựng baseline và hướng transect (QGIS xác định phía đất bằng mắt, bản Python bằng mặt nạ nước), không phải từ đường bờ; đường bờ hai bản khớp 93–98% trong 10 m (trừ 2022: 82%). Chi tiết ở trang báo cáo nội bộ `/bao-cao`.
+So với bản hiển thị trước đó (266 transect, 4 lùi mạnh, 3 hotspot), bản QGIS chốt có 270 transect, 1 lùi mạnh, 1 hotspot; chênh lệch chủ yếu do cách dựng baseline và hướng transect (QGIS xác định phía đất bằng mắt), không phải do đường bờ.
 Hai chỗ lệch hình học đã kiểm tra:
-- Khoảng cách Hausdorff 133 m giữa bản QGIS và Python năm 2019 là đầu một kênh rộng ~130 m tại (537090; 1158790): QGIS đóng đầu kênh bằng cung tròn (hệ quả của buffer ∓50 m), Python cắt phẳng cách đó ~125 m. Đây là hai cách xử lý miệng kênh khác nhau, không phải lỗi của bên nào.
 - Từng có đoạn bờ giả 450–640 m ở bản đối chứng Sentinel-2 C1 2019 và Landsat 2021: đó là rìa vùng không có dữ liệu (mặt nạ mây), không phải bờ thật. Chuỗi QGIS nay lấp cụm no-data nhỏ (`gdal:fillnodata`) và cắt đoạn bờ trong 2 pixel quanh cụm từ 25 pixel (như `s3_shoreline`); đường bờ chính không đổi, Landsat 2021 hết đoạn thừa, Sentinel-2 C1 2019 bị cắt thành 3 đoạn vì thiếu dữ liệu quá lớn (năm này đã bị loại khỏi biến thể "tin cậy").
 Độ bất định đường bờ `u_shoreline` (1σ, U_georef quy từ 12 m ở 95,5% về 6 m) theo năm: 18,46 m (2018), 19,46 m (2022), 23,06 m (các năm còn lại; 2026: 23,05 m).
 
