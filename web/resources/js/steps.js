@@ -38,7 +38,7 @@ export function initZoom(root = document) {
     const dlg = root.createElement('dialog');
     dlg.className = 'img-zoom';
     dlg.setAttribute('aria-label', 'Xem ảnh lớn');
-    dlg.innerHTML = '<button type="button" class="img-zoom-close" aria-label="Đóng">×</button><img alt=""><p class="img-zoom-cap"></p>';
+    dlg.innerHTML = '<button type="button" class="icon-btn img-zoom-close" aria-label="Đóng"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><img alt=""><p class="img-zoom-cap"></p>';
     root.body.appendChild(dlg);
     const big = dlg.querySelector('img');
     const cap = dlg.querySelector('.img-zoom-cap');

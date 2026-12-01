@@ -241,12 +241,21 @@ main.admin { min-height: calc(100vh - var(--appbar-h)); background: var(--canvas
 /* nút lên đầu trang ở các trang dài */
 .back-to-top {
     position: fixed; right: 16px; bottom: 16px; z-index: 40;
-    min-height: 40px; padding: 0 14px;
-    font: inherit; font-size: 13px; color: #fff; background: var(--accent);
-    border: 1px solid var(--accent-hover); border-radius: 4px; cursor: pointer;
+    display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+    color: #fff; background: var(--accent); border: 1px solid var(--accent-hover); border-radius: 50%; cursor: pointer;
     box-shadow: 0 2px 8px rgb(0 0 0 / .2);
 }
+.back-to-top svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .back-to-top:hover { background: var(--accent-hover); }
+.back-to-top:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+    .back-to-top { animation: btt-in var(--dur-3) var(--ease-out); transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out), background-color var(--dur-1); }
+    .back-to-top:hover { transform: translateY(-3px); box-shadow: 0 6px 14px rgb(0 0 0 / .28); }
+    .back-to-top:active { transform: scale(.92); }
+    .back-to-top:hover svg { animation: btt-bob .7s var(--ease-out) infinite alternate; }
+}
+@keyframes btt-in { from { opacity: 0; transform: translateY(16px) scale(.8); } to { opacity: 1; transform: none; } }
+@keyframes btt-bob { to { transform: translateY(-3px); } }
 .back-to-top[hidden] { display: none; }
 @media print { .back-to-top { display: none; } }
 

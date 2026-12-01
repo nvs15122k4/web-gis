@@ -70,9 +70,11 @@ p.updating, div.updating {
 .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .icon-btn {
     display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0;
-    border: 0; border-radius: var(--r); background: transparent; color: inherit; cursor: pointer;
+    border: 1px solid transparent; border-radius: var(--r); background: transparent; color: var(--ink-2); cursor: pointer;
 }
-.icon-btn:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+.icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.icon-btn:hover { background: var(--surface-3); border-color: var(--line-strong); color: var(--ink); }
 
 /* ---- ô nhập ---- */
 input[type=number], input[type=email], input[type=password], input[type=text], select {

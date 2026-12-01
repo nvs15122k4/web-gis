@@ -74,7 +74,8 @@
 .img-zoom::backdrop { background: rgb(0 0 0 / 0.75); }
 .img-zoom img { display: block; max-width: 92vw; max-height: 80vh; width: auto; height: auto; margin: 0 auto; background: var(--surface-2); }
 .img-zoom-cap { margin: 8px 0 0; font: 400 var(--fs-md)/1.45 var(--font); }
-.img-zoom-close { position: absolute; top: 4px; right: 8px; border: 0; background: none; font-size: 28px; line-height: 1; color: inherit; cursor: pointer; }
+/* nút đóng dùng chung .icon-btn; chỉ định vị trong hộp thoại */
+.img-zoom-close { position: absolute; top: 6px; right: 6px; z-index: 1; background: var(--surface); }
 
 /* công thức dạng toán: MathML, phân số có vạch ngang, tự cuộn ngang khi hẹp */
 .eq { margin: 10px 0 0; padding: 8px 12px; background: var(--surface-2); border-left: 3px solid var(--line-strong); }
