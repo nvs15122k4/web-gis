@@ -160,12 +160,10 @@
     border: 1px solid var(--ink); box-shadow: inset 0 0 0 3px var(--float), inset 0 0 0 4px var(--ink);
     font-size: var(--fs-sm);
 }
-.map-legend summary { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; font: 600 var(--fs-lg) var(--serif); color: var(--ink); cursor: pointer; list-style: none; }
-.map-legend summary:hover { background: var(--surface-2); }
-.map-legend summary::-webkit-details-marker { display: none; }
-.map-legend summary::after { content: ''; width: 6px; height: 6px; margin-left: auto; border: solid var(--ink-3); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .12s var(--ease); }
-.map-legend[open] summary::after { transform: rotate(-135deg); }
-.map-legend summary:focus-visible { outline-offset: -5px; }
+.legend-toggle { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 36px; padding: 0 14px; border: 0; background: none; font: 600 var(--fs-lg) var(--serif); color: var(--ink); text-align: left; cursor: pointer; }
+.legend-toggle:hover { background: var(--surface-2); }
+.legend-toggle:focus-visible { outline-offset: -5px; }
+.legend-chevron { width: 6px; height: 6px; margin-left: auto; border: solid var(--ink-3); border-width: 0 1.5px 1.5px 0; }
 .legend-body { margin: 0 4px; padding: 0 10px 12px; border-top: 1px solid var(--line-strong); }
 .legend-body h3 { margin: 10px 0 4px; font: 400 var(--fs-sm) var(--serif); color: var(--ink-3); }
 .legend-item { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
