@@ -15,6 +15,7 @@ import { initTabs } from './tabs';
 import { initTimeline } from './timeline';
 import { dismissPanel, revealPanel } from './motion';
 import { initToolbar } from './toolbar';
+import { initLeafletMotion } from './react/leaflet-motion';
 import { initTransectPanel, showTransect, zoomToTransect } from './transect-panel';
 
 const DEFAULT_CENTER = [10.545, 105.29];
@@ -28,6 +29,7 @@ export function initMap() {
     const link = readPermalink();
     const map = L.map('map', { zoomControl: false, minZoom: MIN_ZOOM, maxBounds: VIET_NAM, maxBoundsViscosity: 1 })
         .setView(link.view?.center ?? DEFAULT_CENTER, link.view?.zoom ?? DEFAULT_ZOOM);
+    initLeafletMotion(map);
 
     initBasemaps(map, window.WEBGIS.vietmapKey);
 
@@ -96,7 +98,6 @@ function initSidebarToggle(map) {
     };
     if (mobile.matches) {
         setCollapsed(true);
-        document.getElementById('legend')?.removeAttribute('open');
     }
     toggle.addEventListener('click', () => setCollapsed(!sidebar.classList.contains('collapsed')));
     document.getElementById('sidebar-close')?.addEventListener('click', () => { setCollapsed(true); toggle.focus(); });
