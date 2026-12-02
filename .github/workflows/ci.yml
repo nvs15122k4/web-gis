@@ -95,8 +95,19 @@ jobs:
         with:
           python-version: "3.12"
 
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ hashFiles('pipeline/requirements.txt') }}
+
+      - name: Cài dependency
+        run: pip install -r pipeline/requirements.txt pytest
+
       - name: Kiểm tra cú pháp
         run: python -m compileall -q pipeline
+
+      - name: Pytest (pipeline)
+        run: python -m pytest pipeline/tests -q
 
       - name: Kiểm tra GeoJSON đầu ra
         run: |
@@ -109,3 +120,127 @@ jobs:
               assert json.loads(f.read_text())["type"] == "FeatureCollection", f
           print(f"{len(files)} file GeoJSON hợp lệ")
           PY
+
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    needs: [web]
+    timeout-minutes: 45
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+      postgis:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: webgis_spatial_e2e
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+      geoserver:
+        image: docker.osgeo.org/geoserver:2.27.2
+        env:
+          CORS_ENABLED: "true"
+          CORS_ALLOWED_ORIGINS: "*"
+        ports: ["8080:8080"]
+    env:
+      CI: "true"
+      E2E_NO_WEBKIT: "1"   # WebKit không bắt buộc trên CI; chạy Chromium + Firefox
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_mysql, pdo_pgsql
+          coverage: none
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            e2e/package-lock.json
+
+      - name: Cài dependency
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          npm ci
+        working-directory: web
+
+      - name: Tạo .env.e2e (không commit) và build front-end
+        working-directory: web
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          cat > .env.e2e <<'ENV'
+          APP_ENV=e2e
+          APP_DEBUG=false
+          APP_URL=http://127.0.0.1:8010
+          DB_CONNECTION=mysql
+          DB_HOST=127.0.0.1
+          DB_PORT=3306
+          DB_DATABASE=webgis_app_e2e
+          DB_USERNAME=root
+          DB_PASSWORD=root
+          DB_PGSQL_HOST=127.0.0.1
+          DB_PGSQL_PORT=5432
+          DB_PGSQL_DATABASE=webgis_spatial_e2e
+          DB_PGSQL_USERNAME=postgres
+          DB_PGSQL_PASSWORD=postgres
+          DB_PGSQL_SSLMODE=prefer
+          SESSION_DRIVER=array
+          CACHE_STORE=array
+          GEOSERVER_URL=http://127.0.0.1:8080/geoserver
+          GEOSERVER_WORKSPACE=songhau_e2e
+          ENV
+          sed -i 's/^          //' .env.e2e
+          grep -q '^APP_KEY=' .env.e2e || echo "APP_KEY=$(grep '^APP_KEY=' .env | cut -d= -f2-)" >> .env.e2e
+          mysql -h 127.0.0.1 -uroot -proot -e "CREATE DATABASE IF NOT EXISTS webgis_app_e2e CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+          npm run build
+
+      - name: Migrate và nạp fixture E2E (tạo bảng PostGIS cho GeoServer)
+        working-directory: web
+        run: |
+          php artisan migrate --env=e2e --force
+          php artisan db:seed --class=E2eFixtureSeeder --env=e2e --force
+
+      - name: Đợi GeoServer và nạp workspace songhau_e2e
+        working-directory: web
+        env:
+          GEOSERVER_PGHOST: postgis
+          DB_PGSQL_PASSWORD: postgres
+        run: |
+          for i in $(seq 1 60); do
+            curl -sf -u admin:geoserver http://127.0.0.1:8080/geoserver/rest/about/version.json >/dev/null && break
+            sleep 5
+          done
+          bash geoserver/provision.sh songhau_e2e webgis_spatial_e2e
+
+      - name: Cài Playwright
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium firefox
+
+      - name: Chạy Playwright
+        working-directory: e2e
+        run: npx playwright test
+
+      - name: Lưu báo cáo Playwright
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          retention-days: 7
