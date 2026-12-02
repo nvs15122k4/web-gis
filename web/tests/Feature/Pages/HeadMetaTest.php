@@ -24,7 +24,7 @@ class HeadMetaTest extends TestCase
         $this->get('/')->assertOk()
             ->assertSee('<title>Bản đồ biến động bờ sông Hậu', false)
             ->assertSee('id="first-hint"', false)
-            ->assertSee('<details class="map-legend legend" id="legend">', false)
+            ->assertSee('<div class="map-legend legend" id="legend">', false)
             ->assertSee('id="layer-rates" checked', false);
     }
 
