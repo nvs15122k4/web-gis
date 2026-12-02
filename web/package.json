@@ -10,6 +10,7 @@
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",
+        "@vitejs/plugin-react": "^6.3.1",
         "concurrently": "^10.0.3",
         "jsdom": "^31.0.1",
         "laravel-vite-plugin": "^3.1",
@@ -24,6 +25,9 @@
         "@vietmap/vietmap-gl-js": "^7.0.0-pre.1",
         "@vietmap/vietmap-gl-leaflet": "^0.1.0",
         "chart.js": "^4.5.1",
-        "leaflet": "^1.9.4"
+        "leaflet": "^1.9.4",
+        "motion": "^14.14.0",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1"
     }
 }
