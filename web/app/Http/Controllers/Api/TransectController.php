@@ -21,6 +21,7 @@ class TransectController extends Controller
             ->when($bbox && count($bbox) === 4, fn ($q) => $q->whereRaw(
                 'transects.geom && ST_MakeEnvelope(?, ?, ?, ?, 4326)', $bbox
             ))
+            ->orderBy('transects.id')
             ->get();
 
         return response()->json(Transect::toFeatureCollection($transects));
