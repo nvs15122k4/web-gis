@@ -236,7 +236,8 @@ main.admin { min-height: calc(100vh - var(--appbar-h)); background: var(--canvas
     .doc .downloads li { flex-direction: column; align-items: flex-start; gap: 4px; }
     .index-list .idx-desc { display: none; }
 }
-.doc .eq-math { display: block math; margin: 8px 0; overflow-x: auto; overflow-y: hidden; font-size: 1.2em; }
+.doc .eq-wrap { margin: 8px 0; max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+.doc .eq-math { display: block math; margin: 0; font-size: 1.2em; }
 
 /* nút lên đầu trang ở các trang dài */
 .back-to-top {

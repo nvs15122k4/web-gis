@@ -97,14 +97,14 @@
 
     <section id="bat-dinh">
         <h2>Độ bất định</h2>
-        <math display="block" class="eq-math">
+        <div class="eq-wrap"><math display="block" class="eq-math">
             <msub><mi>U</mi><mi mathvariant="normal">shoreline</mi></msub><mo>=</mo>
             <msqrt><msup><msub><mi>U</mi><mi mathvariant="normal">pixel</mi></msub><mn>2</mn></msup><mo>+</mo><msup><msub><mi>U</mi><mi mathvariant="normal">georef</mi></msub><mn>2</mn></msup><mo>+</mo><msup><msub><mi>U</mi><mi mathvariant="normal">classify</mi></msub><mn>2</mn></msup></msqrt>
-        </math>
-        <math display="block" class="eq-math">
+        </math></div>
+        <div class="eq-wrap"><math display="block" class="eq-math">
             <msub><mi>U</mi><mi mathvariant="normal">EPR</mi></msub><mo>=</mo>
             <mfrac><mrow><mn>1,96</mn><mo>·</mo><msqrt><msup><mrow><mi>U</mi><mo>(</mo><msub><mi>t</mi><mn>1</mn></msub><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mi>U</mi><mo>(</mo><msub><mi>t</mi><mn>2</mn></msub><mo>)</mo></mrow><mn>2</mn></msup></msqrt></mrow><mrow><mo>|</mo><msub><mi>t</mi><mn>2</mn></msub><mo>−</mo><msub><mi>t</mi><mn>1</mn></msub><mo>|</mo></mrow></mfrac>
-        </math>
+        </math></div>
         <p class="formula">Trong đó U<sub>pixel</sub> = 5 m
             (nửa pixel 10 m), U<sub>georef</sub> theo thông số ESA, U<sub>classify</sub> = RMSE so với đường bờ số hóa thủ công (16,73 m năm 2018, 17,82 m năm 2022, 21,69 m năm 2026).
             Mọi thành phần quy về cùng chuẩn 1σ: U<sub>georef</sub> = 12 m ở độ tin cậy 95,5% (2σ) nên dùng 6 m (1σ).
