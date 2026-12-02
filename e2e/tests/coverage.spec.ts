@@ -80,12 +80,14 @@ test.describe('Bản đồ: bố cục và tab', () => {
         for (const t of ['Bồi', 'Ổn định', 'Lùi nhẹ', 'Lùi mạnh', 'Đặc biệt nguy hiểm', 'Chưa phân loại']) {
             await expect(legend).toContainText(t);
         }
-        // Giao diện v3: chú giải mặc định thu gọn (chỉ hiện tiêu đề), bấm để mở rồi bấm lại để thu.
-        await expect(legend.locator('.legend-body')).toBeHidden();
-        await legend.locator('summary').click();
+        // Chú giải là đảo React: mở sẵn trên màn hình rộng, thu lại bằng nút .legend-toggle rồi mở lại.
+        const toggle = legend.locator('.legend-toggle');
         await expect(legend.locator('.legend-body')).toBeVisible();
-        await legend.locator('summary').click();
+        await toggle.click();
         await expect(legend.locator('.legend-body')).toBeHidden();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await toggle.click();
+        await expect(legend.locator('.legend-body')).toBeVisible();
     });
 
     test('M03 điều khiển zoom: tăng rồi giảm mức phóng', { tag: ['@happy'] }, async ({ page }) => {
