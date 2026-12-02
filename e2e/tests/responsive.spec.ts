@@ -42,7 +42,15 @@ for (const vp of VIEWPORTS) {
             await loginViaForm(page);
             for (const p of ['/gioi-thieu', '/admin']) {
                 await page.goto(p);
-                expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), p).toBe(true);
+                // Khi tràn, báo luôn các phần tử vượt khung (không nằm trong vùng tự cuộn) để lỗi CI chỉ thẳng thủ phạm.
+                const over = await page.evaluate(() => {
+                    const iw = window.innerWidth;
+                    const scrolls = (e: Element) => { for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { if (getComputedStyle(a).overflowX !== 'visible') return true; } return false; };
+                    const bad = [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > iw + 1 && !scrolls(e)).slice(0, 8)
+                        .map((e) => `${e.tagName.toLowerCase()}.${String((e as HTMLElement).className)} right=${Math.round(e.getBoundingClientRect().right)}`);
+                    return { ok: document.documentElement.scrollWidth <= iw, sw: document.documentElement.scrollWidth, iw, bad };
+                });
+                expect(over.ok, `${p} scrollWidth=${over.sw} > ${over.iw}; tràn: ${over.bad.join(' | ')}`).toBe(true);
             }
         });
 
