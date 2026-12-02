@@ -135,21 +135,6 @@
     .toast.is-closing { animation: toast-out var(--dur-2) var(--ease) forwards; }
     .share-message:not(:empty) { animation: fade-in var(--dur-2) var(--ease-out) both; }
     .topnav a.active::after, .topnav a[aria-current=page]::after { animation: bar-grow var(--dur-3) var(--ease-out) both; }
-
-    /* popup và tooltip Leaflet: nở ra từ mũi nhọn (đáy), chỉ transform + opacity; không đụng canvas/tile bản đồ */
-    .leaflet-fade-anim .leaflet-popup .leaflet-popup-content-wrapper,
-    .leaflet-fade-anim .leaflet-tooltip { transition: transform var(--dur-2) var(--ease-spring); }
-    .leaflet-fade-anim .leaflet-popup-content-wrapper { transform-origin: 50% 100%; }
-    .leaflet-fade-anim .leaflet-popup.leaflet-zoom-hide .leaflet-popup-content-wrapper { transform: scale(.92); }
-    .leaflet-tooltip { transition: opacity var(--dur-1) var(--ease-out); }
-
-    /* mở chi tiết (details): nội dung hiện dần, mũi tên quay êm */
-    details[open] > .legend-body, details[open] > .step-more-body, details[open] > summary ~ * { animation: drop-in var(--dur-2) var(--ease-out) backwards; }
-    .map-legend summary::after, .tree-group > summary::after { transition: transform var(--dur-2) var(--ease-spring); }
-
-    /* tab: nhấn lún nhẹ */
-    [role=tab] { transition: color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease), transform var(--dur-1) var(--ease); }
-    [role=tab]:active { transform: scale(.97); }
 }
 
 @media (prefers-reduced-motion: no-preference) and (max-width: 720px) {
