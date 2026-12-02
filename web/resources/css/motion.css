@@ -145,7 +145,7 @@
 
     /* mở chi tiết (details): nội dung hiện dần, mũi tên quay êm */
     details[open] > .legend-body, details[open] > .step-more-body, details[open] > summary ~ * { animation: drop-in var(--dur-2) var(--ease-out) backwards; }
-    .map-legend summary::after, .tree-group > summary::before { transition: transform var(--dur-2) var(--ease-spring); }
+    .map-legend summary::after, .tree-group > summary::after { transition: transform var(--dur-2) var(--ease-spring); }
 
     /* tab: nhấn lún nhẹ */
     [role=tab] { transition: color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease), transform var(--dur-1) var(--ease); }
