@@ -1,6 +1,5 @@
-<details class="map-legend legend" id="legend">
-    <summary>Chú giải</summary>
-    <div class="legend-body">
+<div class="map-legend legend" id="legend">
+<template>
         <h3>Tốc độ biến động đường bờ (LRR, m/năm)</h3>
         <div class="legend-ramp" aria-hidden="true"><i style="background:#b2182b"></i><i style="background:#ef6c4d"></i><i style="background:#f6b48e"></i><i style="background:#d9d9d9"></i><i style="background:#9ecae1"></i><i style="background:#4a98c9"></i><i style="background:#08519c"></i></div>
         <div class="legend-ramp-labels"><span>Lùi bờ &lt; −2</span><span>Ổn định</span><span>Bồi &gt; +2</span></div>
@@ -19,5 +18,5 @@
         <div class="legend-item"><span class="dot" style="background:#7b3fe4"></span> Bình thường</div>
         <div class="legend-item"><span class="dot" style="background:#9e9e9e"></span> Chưa phân loại</div>
         <div class="legend-item"><span class="aoi-key"></span> Ranh giới khu vực nghiên cứu</div>
-    </div>
-</details>
+</template>
+</div>
