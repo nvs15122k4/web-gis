@@ -26,6 +26,8 @@ class RegisterController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        // Chuẩn hoá trước khi kiểm tra trùng: Postgres (production) phân biệt hoa thường, MySQL thì không.
+        $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email:rfc', 'max:190', 'unique:users,email'],
