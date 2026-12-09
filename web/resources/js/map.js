@@ -16,6 +16,7 @@ import { initTimeline } from './timeline';
 import { dismissPanel, revealPanel } from './motion';
 import { initToolbar } from './toolbar';
 import { initLeafletMotion } from './react/leaflet-motion';
+import { initBookmark } from './bookmark';
 import { initTransectPanel, showTransect, zoomToTransect } from './transect-panel';
 
 const DEFAULT_CENTER = [10.545, 105.29];
@@ -61,6 +62,7 @@ export function initMap() {
     const permalink = initPermalink(map);
     initLayers(map);
     initTransectPanel(map, permalink);
+    initBookmark();
     initTabs(document.getElementById('sidebar'));
     initTimeline(map);
     initToolbar(map);
