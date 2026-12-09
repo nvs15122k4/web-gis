@@ -7,10 +7,10 @@
 <body class="page">
 @include('partials.nav')
 <main class="sheet-page" id="main-content" tabindex="-1">
-    <div class="sheet">
+    <div class="sheet sheet--single">
         <div class="sheet-body">
             <h1>Yêu thích và ghi chú</h1>
-            <p class="lead">Chỉ bạn xem được danh sách này.</p>
+            <p class="lead">Chỉ bạn xem được danh sách này. Để lưu nhanh, mở <a href="/">bản đồ</a>, chọn một transect rồi bấm ★.</p>
 
             @if (session('status'))
                 <p class="lead" role="status">{{ session('status') }}</p>
@@ -30,6 +30,7 @@
                 @forelse ($bookmarks as $b)
                     <li>
                         <strong>{{ $b->transect_code }}</strong>
+                        @if (isset($transectIds[$b->transect_code]))<a href="/#t={{ $transectIds[$b->transect_code] }}">Xem trên bản đồ</a>@endif
                         @if ($b->note)<p>{{ $b->note }}</p>@endif
                         <form method="post" action="/yeu-thich/{{ $b->id }}">
                             @csrf
@@ -38,7 +39,7 @@
                         </form>
                     </li>
                 @empty
-                    <li>Chưa có mục nào. Nhập mã transect ở trên để lưu.</li>
+                    <li>Chưa có mục nào. Mở bản đồ, chọn một transect rồi bấm ★ để lưu.</li>
                 @endforelse
             </ul>
 
