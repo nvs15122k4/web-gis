@@ -34,6 +34,7 @@
                 </form>
 
                 <ol class="sheet-notes" aria-label="Ghi chú">
+                    <li>Chưa có tài khoản? <a href="/dang-ky">Đăng ký</a> bằng email để lưu transect yêu thích và ghi chú.</li>
                     <li>Bản đồ, phương pháp và hướng dẫn xem được mà không cần đăng nhập.</li>
                     <li>Sau 5 lần nhập sai liên tiếp, địa chỉ mạng và email đó bị khoá tạm thời.</li>
                     <li>Tài khoản quản trị chỉ chỉnh được ngưỡng hiển thị hotspot; kết quả phân tích do pipeline tính sẵn.</li>
