@@ -4,12 +4,14 @@
             <p class="eyebrow">Chi tiết transect</p>
             <h2 id="inspector-title" class="inspector-title"><span id="transect-code">—</span><span class="class-badge" id="stat-class"></span></h2>
         </div>
-        <button type="button" class="icon-btn" id="bookmark-toggle" aria-pressed="false" aria-label="Lưu vào yêu thích" title="Lưu vào yêu thích">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9-4.3-4.1 5.9-.8z"/></svg>
-        </button>
-        <button type="button" class="icon-btn" id="inspector-close" aria-label="Đóng chi tiết transect">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-        </button>
+        <div class="inspector-actions">
+            <button type="button" class="icon-btn" id="bookmark-toggle" aria-pressed="false" aria-label="Lưu vào yêu thích" title="Lưu vào yêu thích">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9-4.3-4.1 5.9-.8z"/></svg>
+            </button>
+            <button type="button" class="icon-btn" id="inspector-close" aria-label="Đóng chi tiết transect">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+        </div>
     </header>
     <div class="inspector-body">
         <div id="transect-detail"><p class="hint">Chọn một transect trên bản đồ.</p></div>
