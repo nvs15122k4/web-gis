@@ -9,6 +9,7 @@ Chạy bằng Python HỆ THỐNG có PyQGIS (không phải .venv), sau run.py v
   5. doi_chieu_2021    — đường bờ pipeline 2021 so với đường bờ suy từ ESA WorldCover 2021 (bước 8)
 """
 import os
+import sys
 from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -25,6 +26,7 @@ from qgis.PyQt.QtGui import QColor, QFont  # noqa: E402
 ROOT = Path(__file__).parent
 DATA, OUTPUT = ROOT / "data", ROOT / "output"
 PROJECT = DATA / "ban_do" / "ket_qua_song_hau.qgz"
+QGIS_EXPORT = DATA / "qgis_gui" / "giai_doan2" / "export"
 FIG = ROOT.parent / "docs" / "ban_do"
 YEARS = list(range(2018, 2027))
 CRS = QgsCoordinateReferenceSystem("EPSG:32648")
@@ -33,6 +35,9 @@ CLASSES = [  # cùng màu với web/resources/js/colors.json
     ("severe_erosion", "Lùi bờ mạnh", "#d0312d"), ("mild_erosion", "Lùi bờ nhẹ", "#b8862b"),
     ("stable", "Ổn định", "#8a8a8a"), ("accretion", "Bồi tụ", "#2e9d4f"),
 ]
+# Bản in trắng đen (Hình 4.5): bốn mức khác nhau về độ sáng và độ dày nét, không chỉ khác màu.
+PRINT_STYLE = {"severe_erosion": ("#5a0b0d", 1.8), "mild_erosion": ("#8a4a05", 1.1),
+               "stable": ("#c4c4c4", 0.6), "accretion": ("#2e9d4f", 1.0)}
 YEAR_COLORS = ["#fff5a0", "#fde27a", "#fcc45b", "#f9a243", "#f37f35", "#e45a31", "#cb3a35", "#a8213c", "#7c1240"]
 SOURCE = ("Nguồn: Sentinel-2 L2A © Copernicus/ESA (Microsoft Planetary Computer); ranh giới xã © OpenStreetMap; "
           "ESA WorldCover © ESA 2021. Hệ toạ độ WGS 84 / UTM 48N (EPSG:32648). Thành lập bằng QGIS {v}.")
@@ -80,6 +85,22 @@ def build_layers():
     tr.setRenderer(QgsCategorizedSymbolRenderer("map_get(\"stats\", 'change_class')", [
         QgsRendererCategory(k, line(c, 0.8), lab) for k, lab, c in CLASSES]))
     L["tr"] = tr
+
+    # Hình 4.5 vẽ từ kết quả QGIS đã nạp vào CSDL (270 transect), không phải output/ của pipeline Python (266).
+    pr = vector(QGIS_EXPORT / "transects.geojson", "Transect theo mức biến động")
+    counts = {}
+    for f in pr.getFeatures():
+        k = f["change_class"]; counts[k] = counts.get(k, 0) + 1
+    pr.setRenderer(QgsCategorizedSymbolRenderer("change_class", [
+        QgsRendererCategory(k, line(*PRINT_STYLE[k]), f"{lab} ({counts.get(k, 0)})") for k, lab, c in CLASSES]))
+    L["tr_in"] = pr
+    pale = composite(2026)
+    pale.setOpacity(0.28)  # nền nhạt để nét ổn định (xám nhạt) vẫn nổi khi photo trắng đen
+    L["img_pale"] = pale
+    hs_in = vector(QGIS_EXPORT / "hotspots.geojson", "Điểm nóng xói lở")
+    hs_in.renderer().setSymbol(QgsFillSymbol.createSimple(
+        {"color": "90,11,13,70", "outline_color": "90,11,13", "outline_width": "0.5"}))
+    L["hs_in"] = hs_in
 
     hs = vector(OUTPUT / "hotspots.json", "Điểm nóng xói lở")
     hs.renderer().setSymbol(QgsFillSymbol.createSimple(
@@ -182,6 +203,9 @@ def main():
     project.setCrs(CRS)
     project.setTitle("Kết quả giám sát biến động bờ sông Hậu — xã Bình Mỹ, An Giang")
     L = build_layers()
+    for k in ("tr_in", "img_pale", "hs_in"):
+        project.addMapLayer(L[k])
+        root_ = project.layerTreeRoot().findLayer(L[k].id()); root_.setItemVisibilityChecked(False)
     order = ["wc21", "auto21", "ref", "hs", "tr", "bo", "xa", "img", "img2021"]
     for k in order:
         project.addMapLayer(L[k])
@@ -209,7 +233,7 @@ def main():
                    [L["bo"], L["xa"], L["img"]], [L["bo"], L["xa"]],
                    subtitle="Đường bờ trích xuất tự động từ MNDWI + ngưỡng Otsu, ảnh mùa khô từng năm"),
         add_layout(project, "phan_loai", "Bản đồ phân loại mức biến động bờ sông Hậu 2018–2026",
-                   [L["hs"], L["ref"], L["tr"], L["xa"], L["img"]], [L["tr"], L["hs"], L["ref"], L["xa"]],
+                   [L["hs_in"], L["ref"], L["tr_in"], L["xa"], L["img_pale"]], [L["tr_in"], L["hs_in"], L["ref"], L["xa"]],
                    subtitle=sub_cls),
         add_layout(project, "duong_bo_chi_tiet", "Biến động đường bờ tại điểm nóng xói lở mạnh nhất (2018 → 2026)",
                    [ends, L["hs"], L["tr"], L["img"]], [ends, L["tr"], L["hs"]], extent=hot,
@@ -220,15 +244,19 @@ def main():
     ]
     FIG.mkdir(parents=True, exist_ok=True)
     PROJECT.parent.mkdir(parents=True, exist_ok=True)
+    only = set(sys.argv[1:])  # python3 qgis_maps.py phan_loai : chỉ xuất bản đồ nêu tên, không ghi lại project
     for lay in maps:
+        if only and lay.name() not in only:
+            continue
         ex = QgsLayoutExporter(lay)
         img = QgsLayoutExporter.ImageExportSettings(); img.dpi = 300
         pdf = QgsLayoutExporter.PdfExportSettings(); pdf.dpi = 300
         for res, path in ((ex.exportToImage(str(FIG / f"{lay.name()}.png"), img), "png"),
                           (ex.exportToPdf(str(FIG / f"{lay.name()}.pdf"), pdf), "pdf")):
             print(f"{lay.name()}.{path}: {'OK' if res == QgsLayoutExporter.Success else f'LỖI {res}'}")
-    project.write(str(PROJECT))
-    print(f"Project: {PROJECT}")
+    if not only:
+        project.write(str(PROJECT))
+        print(f"Project: {PROJECT}")
     app.exitQgis()
 
 
