@@ -51,4 +51,20 @@ class BookmarkTest extends TestCase
         $this->actingAs($a)->delete("/yeu-thich/{$mine->id}")->assertRedirect('/yeu-thich');
         $this->assertDatabaseMissing('user_bookmarks', ['id' => $mine->id]);
     }
+
+    public function test_star_button_flow_saves_lists_and_removes_by_code_as_json(): void
+    {
+        $code = Transect::query()->value('transect_code');
+        $u = $this->user();
+
+        $this->actingAs($u)->postJson('/yeu-thich', ['transect_code' => $code])->assertOk()->assertJson(['saved' => true]);
+        $this->actingAs($u)->getJson('/yeu-thich/ma')->assertOk()->assertJsonPath('codes.0', $code)->assertJsonStructure(['token']);
+        $this->actingAs($u)->deleteJson("/yeu-thich/ma/{$code}")->assertOk()->assertJson(['saved' => false]);
+        $this->actingAs($u)->getJson('/yeu-thich/ma')->assertJsonPath('codes', []);
+    }
+
+    public function test_guest_cannot_read_codes(): void
+    {
+        $this->getJson('/yeu-thich/ma')->assertUnauthorized();
+    }
 }
