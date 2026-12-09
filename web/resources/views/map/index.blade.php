@@ -10,6 +10,7 @@
     <script>window.WEBGIS = @json(['geoserver' => $geoserver, 'years' => $years, 'vietmapKey' => $vietmapKey]);</script>
 </head>
 <body class="map-page">
+@if (session('status'))<div id="flash-status" data-text="{{ session('status') }}" hidden></div>@endif
 @include('partials.nav', ['withSidebarToggle' => true])
 <div class="app">
     <aside class="sidebar" id="sidebar" aria-label="Bảng điều khiển">
