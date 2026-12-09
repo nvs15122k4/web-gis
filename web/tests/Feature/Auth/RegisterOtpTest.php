@@ -129,6 +129,14 @@ class RegisterOtpTest extends TestCase
         Mail::assertNothingSent();
     }
 
+    public function test_email_is_compared_case_insensitively(): void
+    {
+        Mail::fake();
+        User::create(['name' => 'A', 'email' => self::EMAIL, 'password' => 'password', 'role' => 'viewer']);
+        $this->register(['email' => strtoupper(self::EMAIL)])->assertSessionHasErrors('email');
+        Mail::assertNothingSent();
+    }
+
     public function test_mail_failure_leaves_no_pending_row(): void
     {
         Mail::shouldReceive('to')->andThrow(new \RuntimeException('smtp down'));
