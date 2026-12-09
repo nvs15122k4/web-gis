@@ -18,6 +18,6 @@ class OtpMail extends Mailable
 
     public function content(): Content
     {
-        return new Content(text: 'emails.otp', with: ['code' => $this->code, 'name' => $this->name, 'minutes' => PendingRegistration::TTL_MINUTES]);
+        return new Content(view: 'emails.otp-html', text: 'emails.otp', with: ['code' => $this->code, 'name' => $this->name, 'minutes' => PendingRegistration::TTL_MINUTES]);
     }
 }
