@@ -183,6 +183,7 @@ export async function showTransect(id) {
     const weakFit = s.is_significant && !missing(s.r_squared) && s.r_squared < 0.3;
 
     document.getElementById('transect-code').textContent = detail.transect_code;
+    document.dispatchEvent(new CustomEvent('transect:shown', { detail: { code: detail.transect_code } }));
     const badge = document.getElementById('stat-class');
     badge.textContent = CLASS_LABEL[cls] ?? UPDATING;
     const bg = colors[cls] ?? '#888888';
