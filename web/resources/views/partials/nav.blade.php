@@ -25,11 +25,13 @@
             <a href="/admin" @class(['active' => request()->is('admin')]) @if (request()->is('admin')) aria-current="page" @endif>Quản trị</a>
         @endif
         @auth
+            <a href="/yeu-thich" @class(['active' => request()->is('yeu-thich')]) @if (request()->is('yeu-thich')) aria-current="page" @endif>Yêu thích</a>
             <form method="post" action="/dang-xuat" class="nav-logout">
                 @csrf
                 <button type="submit" title="Đang đăng nhập: {{ auth()->user()->email }}">Đăng xuất</button>
             </form>
         @else
+            <a href="/dang-ky" @class(['active' => request()->is('dang-ky')]) @if (request()->is('dang-ky')) aria-current="page" @endif>Đăng ký</a>
             <a href="/dang-nhap" @class(['active' => request()->is('dang-nhap')]) @if (request()->is('dang-nhap')) aria-current="page" @endif>Đăng nhập</a>
         @endauth
     </nav>
