@@ -115,7 +115,9 @@
 .inspector-head { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 14px 8px 12px 20px; border-bottom: 1px solid var(--ink); }
 .inspector-head::after { content: ''; position: absolute; left: 20px; bottom: -1px; width: 40px; height: 2px; background: var(--mark); }
 .inspector-title { display: flex; align-items: center; gap: 10px; margin-top: 2px; font: 600 24px/1.1 var(--mono); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.inspector-actions { display: flex; flex: none; align-items: center; gap: 2px; }
 .inspector-head .icon-btn { color: var(--ink-2); }
+.inspector-head .icon-btn.is-on { color: #c98a00; }
 .inspector-body { flex: 1; overflow-y: auto; padding: 14px 20px 18px; }
 .class-badge { display: inline-block; padding: 0 7px; font: 600 var(--fs-xs)/1.7 var(--font); letter-spacing: 0; }
 .class-badge:empty { display: none; }
