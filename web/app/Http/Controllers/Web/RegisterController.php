@@ -109,7 +109,7 @@ class RegisterController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect('/yeu-thich');
+        return redirect('/')->with('status', 'Đăng ký thành công. Chọn một transect rồi bấm ★ để lưu yêu thích.');
     }
 
     public function resend(Request $request): RedirectResponse
