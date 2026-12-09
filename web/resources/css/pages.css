@@ -156,6 +156,8 @@ main.admin { min-height: calc(100vh - var(--appbar-h)); background: var(--canvas
 /* ================= Tờ đứng riêng: đăng nhập, lỗi 403/404 ================= */
 .sheet-page { min-height: calc(100vh - var(--appbar-h)); padding: clamp(40px, 15vh, 140px) 24px 72px; background: var(--canvas); }
 .sheet { display: grid; grid-template-columns: 208px minmax(0, 560px); justify-content: center; column-gap: 56px; max-width: 1000px; margin: 0 auto; }
+/* Trang chỉ có cột nội dung (không có lề bên trái) */
+.sheet--single { grid-template-columns: minmax(0, 560px); max-width: 560px; }
 .sheet-margin { padding-top: 6px; font-size: var(--fs-sm); color: var(--ink-3); }
 .sheet-margin .state-code { margin: 0 0 12px; font: 600 88px/.9 var(--serif); letter-spacing: -.03em; color: var(--ink); }
 .sheet-margin p { max-width: 24ch; font: 400 var(--fs-md)/1.5 var(--serif); }
@@ -208,7 +210,7 @@ main.admin { min-height: calc(100vh - var(--appbar-h)); background: var(--canvas
     .page-head .eyebrow { padding-bottom: 4px; }
     .page-head .lead { margin-top: 12px; font-size: 17px; }
     .page-stamp { margin-top: 18px; max-width: 28rem; }
-    .sheet { grid-template-columns: minmax(0, 1fr); }
+    .sheet, .sheet--single { grid-template-columns: minmax(0, 1fr); }
     .sheet-margin { display: flex; align-items: baseline; gap: 14px; padding: 0 0 10px; }
     .sheet-margin .state-code { margin: 0; font-size: 48px; }
     .sheet-margin p { max-width: none; }
