@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\MapController;
+use App\Http\Controllers\Web\BookmarkController;
+use App\Http\Controllers\Web\RegisterController;
 use App\Http\Controllers\Web\SessionController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,3 +20,19 @@ Route::post('/dang-xuat', [SessionController::class, 'destroy'])->middleware('au
 // Báo cáo nội bộ: khách -> chuyển tới /dang-nhap; không phải admin -> 403.
 Route::get('/bao-cao', [MapController::class, 'report'])->middleware(['auth', 'admin']);
 
+
+// Đăng ký có xác nhận OTP qua email (giới hạn tần suất theo IP).
+Route::middleware('guest')->group(function () {
+    Route::get('/dang-ky', [RegisterController::class, 'create']);
+    Route::post('/dang-ky', [RegisterController::class, 'store'])->middleware('throttle:10,10');
+});
+Route::get('/xac-nhan-email', [RegisterController::class, 'verifyForm']);
+Route::post('/xac-nhan-email', [RegisterController::class, 'verify'])->middleware('throttle:20,10');
+Route::post('/xac-nhan-email/gui-lai', [RegisterController::class, 'resend'])->middleware('throttle:5,10');
+
+// Yêu thích và ghi chú riêng: cần đăng nhập, mỗi người chỉ thấy mục của mình.
+Route::middleware('auth')->group(function () {
+    Route::get('/yeu-thich', [BookmarkController::class, 'index']);
+    Route::post('/yeu-thich', [BookmarkController::class, 'store']);
+    Route::delete('/yeu-thich/{bookmark}', [BookmarkController::class, 'destroy'])->whereNumber('bookmark');
+});
