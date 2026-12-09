@@ -238,7 +238,7 @@ Tag phi chức năng: `@a11y`, `@responsive`, `@performance`, `@security`, `@res
 
 PHPUnit dùng CSDL riêng `webgis_app_test` và `webgis_spatial_test` (tạo trước, cùng tài khoản với `.env`); `phpunit.xml` đã đặt sẵn `APP_ENV=testing`, `APP_DEBUG=false`, không cần `.env.testing`.
 
-CI trên GitHub Actions chạy PHPUnit (MySQL + PostGIS), build front-end và kiểm tra cú pháp pipeline cho mỗi push và pull request.
+CI trên GitHub Actions (`.github/workflows/ci.yml`) cho mỗi push lên `main` và mỗi pull request chạy ba job: `web` (PHPUnit trên MySQL + PostGIS, Vitest, build front-end), `pipeline` (pytest, kiểm tra JSON/GeoJSON) và `e2e` (Playwright trên Chromium và Firefox, có GeoServer).
 
 ## Tài khoản kiểm thử
 
