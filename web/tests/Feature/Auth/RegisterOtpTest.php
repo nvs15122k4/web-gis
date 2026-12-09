@@ -53,7 +53,7 @@ class RegisterOtpTest extends TestCase
         $this->register();
         $code = $this->capturedCode();
 
-        $this->post('/xac-nhan-email', ['code' => $code])->assertRedirect('/yeu-thich');
+        $this->post('/xac-nhan-email', ['code' => $code])->assertRedirect('/');
 
         $u = User::where('email', self::EMAIL)->firstOrFail();
         $this->assertSame('viewer', $u->role);
