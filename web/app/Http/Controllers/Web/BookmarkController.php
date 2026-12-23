@@ -21,12 +21,14 @@ class BookmarkController extends Controller
         return view('bookmarks.index', ['bookmarks' => $bookmarks, 'transectIds' => $ids]);
     }
 
-    /** Mã transect đã lưu của người dùng + CSRF token mới (trang bản đồ có thể được cache nên không nhúng token vào HTML). */
+    /** Mã transect đã lưu của người dùng + CSRF token mới (trang bản đồ có thể được cache nên không nhúng token vào HTML). Khách: cả hai đều null. */
     public function codes(Request $request): JsonResponse
     {
+        $user = $request->user();
+
         return response()->json([
-            'codes' => $request->user()->bookmarks()->pluck('transect_code'),
-            'token' => csrf_token(),
+            'codes' => $user?->bookmarks()->pluck('transect_code'),
+            'token' => $user ? csrf_token() : null,
         ])->header('Cache-Control', 'private, no-store');
     }
 
