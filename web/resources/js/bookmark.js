@@ -22,7 +22,7 @@ export function initBookmark() {
     fetch('/yeu-thich/ma', { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => {
-            if (d) {
+            if (d?.codes) {
                 codes = new Set(d.codes);
                 token = d.token;
                 paint();

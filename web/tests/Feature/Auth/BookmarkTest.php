@@ -63,8 +63,10 @@ class BookmarkTest extends TestCase
         $this->actingAs($u)->getJson('/yeu-thich/ma')->assertJsonPath('codes', []);
     }
 
-    public function test_guest_cannot_read_codes(): void
+    public function test_guest_gets_null_codes_and_cannot_write(): void
     {
-        $this->getJson('/yeu-thich/ma')->assertUnauthorized();
+        $this->getJson('/yeu-thich/ma')->assertOk()->assertExactJson(['codes' => null, 'token' => null]);
+        $this->postJson('/yeu-thich', ['transect_code' => 'T01'])->assertUnauthorized();
+        $this->deleteJson('/yeu-thich/ma/T01')->assertUnauthorized();
     }
 }
