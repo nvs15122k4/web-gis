@@ -34,6 +34,7 @@
                 <span>Chia sẻ</span>
             </button>
         </div>
+        @include('partials.tab-tip')
 
         <div class="sidebar-body">
             <header class="sidebar-head">
