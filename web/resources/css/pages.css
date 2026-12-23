@@ -36,7 +36,7 @@
 .doc-toc a:hover { color: var(--ink); border-left-color: var(--ink); }
 .doc-toc a.is-current { color: var(--ink); border-left: 2px solid var(--ink); padding-left: 11px; font-weight: 600; }
 
-.doc { position: relative; counter-reset: sec fig tab; min-width: 0; font: 400 16.5px/1.7 var(--serif); color: var(--ink); }
+.doc { position: relative; counter-reset: sec fig tab; min-width: 0; font: 400 16.5px/1.7 var(--serif); color: var(--ink); overflow-wrap: break-word; /* DOI/URL dài không đẩy tràn ngang ở 320px */ }
 .doc section { counter-increment: sec; margin: 0 0 52px; scroll-margin-top: 24px; }
 .doc h2 {
     position: relative; margin-bottom: 18px; padding-top: 12px; border-top: 1px solid var(--ink);
