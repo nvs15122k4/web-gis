@@ -30,6 +30,21 @@
     transform: translateX(var(--ind-x, 0));
 }
 
+/* ---- popup nhỏ hướng dẫn từng tab: khe cao 0 ngay dưới dải tab nên không đẩy nội dung ---- */
+.tab-tip-slot { order: 1; flex: none; position: relative; z-index: 5; height: 0; }
+.tab-tip {
+    position: absolute; top: 9px; left: 8px; width: 210px; padding: 8px 10px; background: var(--surface); color: var(--ink);
+    border: 1px solid var(--accent); box-shadow: 0 4px 14px rgba(0, 0, 0, .18); font-size: var(--fs-sm); line-height: 1.45;
+}
+.tab-tip[hidden] { display: none; }
+.tab-tip::before {
+    content: ''; position: absolute; top: -6px; left: var(--tip-arrow, 20px); width: 10px; height: 10px; margin-left: -5px;
+    background: inherit; border: solid var(--accent); border-width: 1px 0 0 1px; transform: rotate(45deg);
+}
+.tab-tip p { margin: 0 0 6px; }
+.tab-tip .btn { display: block; margin-left: auto; }
+.rail .tab.has-tip { color: var(--accent-ink); }
+
 /* ---- vùng nội dung ---- */
 .panels { order: 3; background: var(--surface); }
 .panel > section { padding: 18px 20px 20px; border-bottom: 1px solid var(--line); }
