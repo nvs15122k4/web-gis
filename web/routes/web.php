@@ -30,10 +30,12 @@ Route::get('/xac-nhan-email', [RegisterController::class, 'verifyForm']);
 Route::post('/xac-nhan-email', [RegisterController::class, 'verify'])->middleware('throttle:20,10');
 Route::post('/xac-nhan-email/gui-lai', [RegisterController::class, 'resend'])->middleware('throttle:5,10');
 
+// Trang bản đồ hỏi cho cả khách: khách nhận codes = null (200), không phải 401.
+Route::get('/yeu-thich/ma', [BookmarkController::class, 'codes']);
+
 // Yêu thích và ghi chú riêng: cần đăng nhập, mỗi người chỉ thấy mục của mình.
 Route::middleware('auth')->group(function () {
     Route::get('/yeu-thich', [BookmarkController::class, 'index']);
-    Route::get('/yeu-thich/ma', [BookmarkController::class, 'codes']);
     Route::delete('/yeu-thich/ma/{code}', [BookmarkController::class, 'destroyByCode'])->where('code', '[A-Za-z0-9_-]+');
     Route::post('/yeu-thich', [BookmarkController::class, 'store']);
     Route::delete('/yeu-thich/{bookmark}', [BookmarkController::class, 'destroy'])->whereNumber('bookmark');
