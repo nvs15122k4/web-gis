@@ -139,6 +139,7 @@
             <dt>Vì sao vùng sạt lở 2019–2020 không có hotspot?</dt><dd>Xem mục “Sạt lở tham chiếu” ở trang <a href="/gioi-thieu#sat-lo">Phương pháp</a>: ảnh 10 m mỗi năm một lần không bắt được sạt lở đột ngột.</dd>
             <dt>Dữ liệu được dựng thế nào?</dt><dd>Hoàn toàn bằng giao diện QGIS 3.40 từ ảnh Sentinel-2; xem từng bước ở trang <a href="/quy-trinh-qgis">Quy trình QGIS</a>.</dd>
             <dt>Tôi là quản trị viên, chỉnh ngưỡng ở đâu?</dt><dd>Trang <a href="/admin">Quản trị</a> (đăng nhập bằng tài khoản admin): ngưỡng hotspot và cấu hình lớp bản đồ mặc định.</dd>
+            <dt>Nhập dữ liệu mới bằng cách nào?</dt><dd>Quản trị viên mở mục Nhập dữ liệu ở trang <a href="/admin">Quản trị</a>, chọn file GeoJSON do QGIS xuất, bấm Kiểm tra rồi Nhập. Web chỉ nạp kết quả đã tính, không tính lại chỉ số.</dd>
         </dl>
     </section>
 </article>
