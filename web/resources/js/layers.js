@@ -1,6 +1,7 @@
 import L from 'leaflet';
 import colors from './colors.json';
 import { api, prefetchShorelines } from './api';
+import { escapeHtml } from './escape';
 import { setStatus, UPDATING } from './status';
 
 const { geoserver, years } = window.WEBGIS;
@@ -340,7 +341,7 @@ export async function loadHotspots(minRate, isCurrent = () => true) {
     const drawn = [];
     L.geoJSON(fc, {
         style: (f) => ({ color: colors.severe_erosion, weight: 3 + Math.min(Number(f.properties.severity) || 0, 8), opacity: 0.85 }),
-        onEachFeature: (f, layer) => layer.bindPopup(`<strong>${f.properties.notes ?? 'Hotspot'}</strong><br>Tốc độ lùi bờ: ${f.properties.severity} m/năm`),
+        onEachFeature: (f, layer) => layer.bindPopup(`<strong>${escapeHtml(f.properties.notes ?? 'Hotspot')}</strong><br>Tốc độ lùi bờ: ${f.properties.severity} m/năm`),
     }).eachLayer((l) => {
         drawn.push(l);
         layers.hotspots.addLayer(l);
@@ -351,7 +352,7 @@ export async function loadHotspots(minRate, isCurrent = () => true) {
     const list = document.getElementById('hotspot-list');
     list.innerHTML = fc.features
         .map((f, i) => `<li data-severity="${f.properties.severity}"><button type="button" data-index="${i}">
-            <span>${f.properties.notes ?? 'Hotspot'}</span><span class="rate num">${f.properties.severity} m/năm</span></button></li>`)
+            <span>${escapeHtml(f.properties.notes ?? 'Hotspot')}</span><span class="rate num">${f.properties.severity} m/năm</span></button></li>`)
         .join('');
     // Bấm một đoạn trong danh sách → phóng tới và mở popup trên bản đồ.
     list.querySelectorAll('button').forEach((btn) => btn.addEventListener('click', () => {
@@ -411,7 +412,7 @@ export const DANGER = {
 const DANGER_UNKNOWN = { label: 'Chưa phân loại', color: '#9e9e9e' };
 
 function referencePopup(p) {
-    const or = (v, suffix = '') => (v === null || v === undefined || v === '' ? `<span class="updating">${UPDATING}</span>` : `${v}${suffix}`);
+    const or = (v, suffix = '') => (v === null || v === undefined || v === '' ? `<span class="updating">${UPDATING}</span>` : `${escapeHtml(v)}${suffix}`);
     const level = DANGER[p.danger_level];
     return `<strong>Sạt lở tham chiếu</strong>
         <table class="popup-table">
@@ -420,7 +421,7 @@ function referencePopup(p) {
             <tr><th>Địa điểm</th><td>${or(p.location)}</td></tr>
             <tr><th>Chiều dài</th><td>${or(p.length_m === null || p.length_m === undefined ? null : Math.round(p.length_m), ' m')}</td></tr>
         </table>
-        ${p.description ? `<p>${p.description}</p>` : ''}
+        ${p.description ? `<p>${escapeHtml(p.description)}</p>` : ''}
         <small>Nguồn: ${or(p.source)}</small>`;
 }
 
