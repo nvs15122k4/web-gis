@@ -41,4 +41,11 @@ $_SERVER['SCRIPT_NAME'] = '/index.php';
 $_SERVER['PHP_SELF'] = '/index.php';
 $_SERVER['SCRIPT_FILENAME'] = dirname(__DIR__).'/public/index.php';
 
+// vercel-php chuyển tiếp qua máy chủ PHP nội bộ nên REMOTE_ADDR luôn là 127.0.0.1: mọi khách dùng chung một giới hạn tần suất.
+// Vercel ghi đè X-Forwarded-For bằng IP thật của khách (khách không giả được); file này chỉ chạy trên Vercel.
+$clientIp = trim(explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '')[0]);
+if (filter_var($clientIp, FILTER_VALIDATE_IP)) {
+    $_SERVER['REMOTE_ADDR'] = $clientIp;
+}
+
 $app->handleRequest(Request::capture());
