@@ -92,6 +92,7 @@ function openInspector() {
 function closeInspector() {
     const panel = document.getElementById('inspector');
     if (!panel || panel.hidden) return;
+    latestPick++; // đóng thẻ thì phản hồi đang chờ không được mở lại nó
     dismissPanel(panel);
     document.getElementById('main-content')?.classList.remove('inspecting');
     highlight.clearLayers();
@@ -113,8 +114,9 @@ function paddingAroundInspector(map) {
 async function highlightTransect(id) {
     highlight.clearLayers();
     if (!mapRef) return;
+    const pick = latestPick;
     const geometry = (await geometries().catch(() => new Map())).get(id);
-    if (!geometry) return;
+    if (!geometry || pick !== latestPick) return;
     L.geoJSON(geometry, { style: { color: '#fff', weight: 9, opacity: 0.9 }, interactive: false }).addTo(highlight);
     const core = L.geoJSON(geometry, { style: { color: '#0c2d3f', weight: 4 }, interactive: false }).addTo(highlight);
     // Vòng Vermilion lan ra từ giữa đoạn được chọn (CSS thuần, tắt khi giảm chuyển động).
@@ -166,7 +168,12 @@ export async function zoomToTransect(map, id) {
     if (geometry) map.fitBounds(L.geoJSON(geometry).getBounds(), { maxZoom: 17, ...paddingAroundInspector(map) });
 }
 
+/** Lượt chọn mới nhất: phản hồi của lượt cũ về muộn thì bỏ, không đè lên thẻ đang xem. */
+let latestPick = 0;
+
+/** Mở thẻ chi tiết; trả về false nếu trong lúc chờ người dùng đã chọn transect khác. */
 export async function showTransect(id) {
+    const pick = ++latestPick;
     document.dispatchEvent(new CustomEvent('transect:selected', { detail: { id: Number(id) } }));
     showDetailLoading();
     let detail;
@@ -174,9 +181,11 @@ export async function showTransect(id) {
     try {
         [detail, history] = await Promise.all([api.transect(id), api.transectHistory(id)]);
     } catch (e) {
+        if (pick !== latestPick) return false;
         showDetailError();
         throw e;
     }
+    if (pick !== latestPick) return false;
     const s = detail.stats ?? {};
     const cls = s.change_class;
     const years = history.map((h) => h.year);
@@ -215,5 +224,7 @@ export async function showTransect(id) {
     highlightTransect(id);
     // Chart.js (~200 kB) chỉ tải khi người dùng mở transect đầu tiên, không nằm trong bundle khởi động.
     const { renderHistoryChart } = await import('./chart');
+    if (pick !== latestPick) return false;
     renderHistoryChart(document.getElementById('history-chart'), history);
+    return true;
 }
