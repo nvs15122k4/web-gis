@@ -36,6 +36,30 @@ class LoginThrottleTest extends TestCase
         $this->assertSame(60, AuthController::LOCKOUT_SECONDS);
     }
 
+    /** Trên Vercel mỗi yêu cầu là một lần khởi động mới: cache array mất ngay nên khoá không bao giờ có tác dụng. */
+    public function test_vercel_dung_cache_luu_duoc_giua_cac_yeu_cau(): void
+    {
+        $env = json_decode(file_get_contents(base_path('vercel.json')), true)['env'];
+        $this->assertSame('database', $env['CACHE_STORE']);
+    }
+
+    public function test_khoa_con_hieu_luc_khi_bo_nho_cache_cua_tien_trinh_mat(): void
+    {
+        config(['cache.default' => 'database']);
+        $forget = function (): void {
+            $this->app->forgetInstance(\Illuminate\Cache\RateLimiter::class);
+            $this->app->forgetInstance('cache');
+            $this->app->forgetInstance('cache.store');
+            RateLimiter::clearResolvedInstances();
+        };
+        for ($i = 0; $i < 5; $i++) {
+            $forget();
+            $this->attempt('sai')->assertUnauthorized();
+        }
+        $forget();
+        $this->attempt('sai')->assertStatus(429);
+    }
+
     public function test_four_failures_do_not_lock(): void
     {
         $this->failTimes(4);

@@ -144,8 +144,8 @@ class ApiQueryBuildingExtraTest extends PretendQueryCase
             'bo phan tu khong phai so' => [['year' => ['2019', 'abc', '2024']], ['2019', '2024']],
             'toan rac' => [['year' => 'abc'], null],
             'khong co year' => [[], null],
-            'nam am van la so' => [['year' => '-5'], ['-5']],
-            'so thap phan' => [['year' => '2020.5'], ['2020.5']],
+            'nam am khong khop nam nao' => [['year' => '-5'], []],
+            'so thap phan khong khop nam nao' => [['year' => '2020.5'], []],
             'chuoi rong' => [['year' => ''], null],
         ];
     }
@@ -156,9 +156,10 @@ class ApiQueryBuildingExtraTest extends PretendQueryCase
         $q = $this->sqlOf(fn () => (new ShorelineController)->index($this->req($query)));
         if ($expectedBindings === null) {
             $this->assertStringNotContainsString('"year" in', $q['sql']);
+            $this->assertStringNotContainsString('0 = 1', $q['sql']);
             $this->assertSame([], $q['bindings']);
         } else {
-            $this->assertStringContainsString('"year" in', $q['sql']);
+            $this->assertStringContainsString($expectedBindings ? '"year" in' : 'where 0 = 1', $q['sql']);
             $this->assertEquals(array_values($expectedBindings), $q['bindings']);
         }
         $this->assertStringContainsString('order by "year" asc', $q['sql']);

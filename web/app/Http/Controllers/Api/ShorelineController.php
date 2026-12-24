@@ -16,12 +16,14 @@ class ShorelineController extends Controller
     public function index(Request $request): JsonResponse
     {
         $years = array_filter((array) $request->query('year'), 'is_numeric');
+        // Số lẻ hoặc vượt kiểu smallint của cột year thì không khớp năm nào; đưa vào truy vấn sẽ làm PostgreSQL báo lỗi.
+        $validYears = array_filter($years, fn ($y) => filter_var($y, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 32767]]) !== false);
 
         $t = $request->query('tolerance');
         $tolerance = is_numeric($t) && $t > 0 && $t <= 0.01 ? (float) $t : null;
 
         $shorelines = Shoreline::withGeoJsonLean('geom', $tolerance)
-            ->when($years, fn ($q) => $q->whereIn('year', $years))
+            ->when($years, fn ($q) => $q->whereIn('year', $validYears))
             ->orderBy('year')
             ->get();
 
