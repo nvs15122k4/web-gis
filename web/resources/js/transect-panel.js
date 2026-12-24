@@ -2,6 +2,7 @@ import { readableTextOn } from './contrast.js';
 import L from 'leaflet';
 import colors from './colors.json';
 import { api } from './api';
+import { escapeHtml } from './escape';
 import { setStatus, UPDATING } from './status';
 import { dismissPanel, fadeIn, revealPanel } from './motion';
 import { initTransectImagery, setTransectImagery } from './transect-imagery';
@@ -38,7 +39,7 @@ const highlight = L.layerGroup();
 export function popupHtml(p) {
     const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
     const cls = CLASS_LABEL[p.change_class] ?? UPDATING;
-    return `<div class="feature-popup"><strong>${p.transect_code ?? 'Transect'}</strong>
+    return `<div class="feature-popup"><strong>${escapeHtml(p.transect_code ?? 'Transect')}</strong>
         <table>${row('Phân loại', cls)}${row('EPR', val(p.epr_m_per_year, ' m/năm'))}${row('NSM', val(p.nsm_m, ' m'))}${row('LRR', val(p.lrr_m_per_year, ' m/năm'))}${row('Ý nghĩa thống kê', missing(p.is_significant) ? val(null) : p.is_significant ? 'Có' : 'Không')}</table>
         <small>Biểu đồ vị trí đường bờ theo năm ở khung bên phải.</small></div>`;
 }
