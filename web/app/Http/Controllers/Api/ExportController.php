@@ -57,6 +57,16 @@ class ExportController extends Controller
         );
     }
 
+    /** Chữ bắt đầu bằng = + - @ bị Excel chạy như công thức: thêm dấu nháy đơn. Số âm (có thể đến dạng chuỗi) giữ nguyên. */
+    private function cell(mixed $v): mixed
+    {
+        if (is_bool($v)) {
+            return $v ? 'true' : 'false';
+        }
+
+        return is_string($v) && ! is_numeric($v) && preg_match('/^[=+\-@\t\r]/', $v) ? "'".$v : $v;
+    }
+
     private function csv(array $rows): string
     {
         $out = fopen('php://temp', 'r+');
@@ -64,7 +74,7 @@ class ExportController extends Controller
         if ($rows) {
             fputcsv($out, array_keys($rows[0]), escape: '');
             foreach ($rows as $row) {
-                fputcsv($out, array_map(fn ($v) => is_bool($v) ? ($v ? 'true' : 'false') : $v, $row), escape: '');
+                fputcsv($out, array_map($this->cell(...), $row), escape: '');
             }
         }
         rewind($out);
