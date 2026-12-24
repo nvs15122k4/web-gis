@@ -25,6 +25,13 @@ class ShorelineEndpointTest extends TestCase
             'năm thiếu 2022' => ['2022'],
             'năm quá khứ' => ['1990'],
             'năm tương lai' => ['2099'],
+            'số lẻ' => ['2018.5'],
+            'số âm' => ['-1'],
+            'smallint lớn nhất' => ['32767'],
+            'vượt smallint' => ['32768'],
+            'vượt integer' => ['2147483648'],
+            'vượt bigint' => ['99999999999999999999'],
+            'dạng mũ' => ['1e400'],
             'không phải số bị bỏ qua nên trả tất cả' => ['abc', 8],
             'chuỗi rỗng trả tất cả' => ['', 8],
         ];
@@ -72,6 +79,12 @@ class ShorelineEndpointTest extends TestCase
     public function test_mixed_valid_and_invalid_years_only_use_numeric(): void
     {
         $this->getJson('/api/shorelines?year[]=2019&year[]=abc&year[]=2022')->assertOk()->assertJsonCount(1, 'features');
+    }
+
+    public function test_out_of_range_year_does_not_hide_valid_year(): void
+    {
+        $this->getJson('/api/shorelines?year[]=2019&year[]=2018.5&year[]=99999999999')->assertOk()
+            ->assertJsonCount(1, 'features')->assertJsonPath('features.0.properties.year', 2019);
     }
 
     public function test_feature_id_matches_primary_key_and_is_unique(): void
