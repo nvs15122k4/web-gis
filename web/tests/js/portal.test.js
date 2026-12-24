@@ -32,6 +32,12 @@ describe('bảng thuộc tính', () => {
         expect(csv.startsWith('﻿"Mã transect"')).toBe(true);
         expect(csv).toContain('"T""1"');
     });
+
+    it('CSV vô hiệu hoá công thức Excel, giữ nguyên số âm', () => {
+        const csv = toCsv([f(1, '=1+1', -4.5)]);
+        expect(csv).toContain(`"'=1+1"`);
+        expect(csv).toContain('"-4.50"');
+    });
 });
 
 let clipPolygon;
