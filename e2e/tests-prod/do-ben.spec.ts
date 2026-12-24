@@ -135,6 +135,24 @@ test.describe('Người dùng thao tác bừa', () => {
         await expect(page.locator('#transect-code')).toHaveText(second.properties.transect_code);
     });
 
+    test('PU06 nhập ngưỡng và bấm Lọc khi ngưỡng mặc định chưa về: lọc đúng số đã nhập, không bị ghi đè', async ({ page }) => {
+        let release = () => {};
+        const held = new Promise<void>((ok) => { release = ok; });
+        await page.route('**/api/config/thresholds', async (r) => { await held; await r.continue(); });
+        await page.goto('/');
+        await page.waitForFunction(() => (window as any).__webgis?.map);
+        await page.click('[role=tab][data-tab="hotspots"]');
+        await page.fill('#min-rate', '3');
+        await page.click('#apply-filter');
+        await expect(page.locator('#hotspot-count')).toContainText('từ 3 m/năm');
+        const late = page.waitForResponse('**/api/config/thresholds');
+        release();
+        await late;
+        await page.waitForTimeout(500);
+        await expect(page.locator('#min-rate')).toHaveValue('3');
+        await expect(page.locator('#hotspot-count')).toContainText('từ 3 m/năm');
+    });
+
     test('PU01 liên kết chia sẻ hỏng: bản đồ vẫn mở', async ({ page }) => {
         const errors = crashes(page);
         for (const hash of ['#map=abc', '#map=//', '#map=999/999/999', '#map=-5/-91/-181', '#map=15/NaN/NaN&t=abc',
