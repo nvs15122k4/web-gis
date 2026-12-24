@@ -76,7 +76,7 @@ export function initMap() {
 
     const select = (id) => {
         sidebar.collapseOnMobile(); // màn hình nhỏ: nhường chỗ cho bản đồ và thẻ chi tiết
-        return showTransect(id).then(() => zoomToTransect(map, id)).catch(() => {});
+        return showTransect(id).then((shown) => shown && zoomToTransect(map, id)).catch(() => {});
     };
     initSearch(map, select);
     loadSummary(select);
