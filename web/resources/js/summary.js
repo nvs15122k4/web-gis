@@ -1,5 +1,6 @@
 import colors from './colors.json';
 import { api } from './api';
+import { escapeHtml } from './escape';
 import { UPDATING } from './status';
 import { countUp } from './motion';
 
@@ -41,7 +42,7 @@ export async function loadSummary(onSelectTransect) {
     const link = (x) => {
         if (!x) return UPDATING;
         const cls = CLASS_LABEL[x.change_class];
-        return `<a href="#" data-transect="${x.id}">${x.transect_code}</a> (${num(x.lrr_m_per_year)} m/năm${cls ? ` · <span data-extreme-class="${x.change_class}">${cls}</span>` : ''})`;
+        return `<a href="#" data-transect="${x.id}">${escapeHtml(x.transect_code)}</a> (${num(x.lrr_m_per_year)} m/năm${cls ? ` · <span data-extreme-class="${x.change_class}">${cls}</span>` : ''})`;
     };
     const hotLen = s.hotspots.length_m >= 1000 ? `${(s.hotspots.length_m / 1000).toFixed(2)} km` : `${s.hotspots.length_m} m`;
 

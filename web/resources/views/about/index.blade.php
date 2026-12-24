@@ -13,8 +13,8 @@
         <h1>Giới thiệu &amp; phương pháp</h1>
         <div class="lead-group">
         <p class="lead">WebGIS giám sát biến động bờ sông Hậu tại xã Bình Mỹ, tỉnh An Giang, giai đoạn
-        {{ $years[0] }}–{{ end($years) }}. Toàn bộ dữ liệu được dựng bằng giao diện QGIS 3.40 từ ảnh vệ tinh Sentinel-2; web chỉ đọc và hiển thị,
-        không tính lại các chỉ số.</p>
+        {{ $years[0] }}–{{ end($years) }}. Toàn bộ dữ liệu được dựng bằng giao diện QGIS 3.40 từ ảnh vệ tinh Sentinel-2; các chỉ số NSM, EPR, LRR, R²
+        được tính sẵn, trang này chỉ hiển thị và không tính lại.</p>
         <p class="lead">Từng bước dựng dữ liệu bằng QGIS (nạp ảnh, MNDWI, đường bờ, transect, thống kê) nằm ở trang riêng
         <a href="/quy-trinh-qgis">Quy trình giải đoán ảnh bằng QGIS</a>.</p>
         </div>

@@ -1,5 +1,6 @@
 import L from 'leaflet';
 import { api } from './api';
+import { escapeHtml } from './escape';
 import { UPDATING } from './status';
 
 const CLASS_LABEL = { accretion: 'Bồi', stable: 'Ổn định', mild_erosion: 'Lùi nhẹ', severe_erosion: 'Lùi mạnh' };
@@ -54,7 +55,9 @@ export function centroid(geometry) {
 
 /** CSV (UTF-8, có BOM để Excel đọc đúng tiếng Việt); dấu ngoặc kép trong ô được nhân đôi. */
 export function toCsv(rows, columns = COLUMNS) {
-    const esc = (s) => `"${String(s).replaceAll('"', '""')}"`;
+    // Chữ bắt đầu bằng = + - @ bị Excel chạy như công thức: thêm dấu nháy đơn; số âm giữ nguyên.
+    const safe = (s) => (/^[=+\-@\t\r]/.test(s) && Number.isNaN(Number(s)) ? `'${s}` : s);
+    const esc = (s) => `"${safe(String(s)).replaceAll('"', '""')}"`;
     const head = columns.map((c) => esc(c.label)).join(',');
     const body = rows.map((r) => columns.map((c) => esc(cellText(c, r.properties))).join(',')).join('\n');
     return `﻿${head}\n${body}\n`;
@@ -92,8 +95,8 @@ export function createAttrTable({ map, root, onSelect = () => {}, highlightStyle
             : `Dữ liệu transect: ${UPDATING.toLowerCase()}.`;
         body.innerHTML = state.shown.map((r) => {
             const p = r.properties;
-            return `<tr data-id="${r.id}" class="cls-${p.change_class ?? 'none'}${state.selected === r.id ? ' is-selected' : ''}" tabindex="0" aria-selected="${state.selected === r.id}">${
-                COLUMNS.map((c) => `<td${c.type === 'num' ? ' class="num"' : ''}>${cellText(c, p)}</td>`).join('')}</tr>`;
+            return `<tr data-id="${r.id}" class="cls-${escapeHtml(p.change_class ?? 'none')}${state.selected === r.id ? ' is-selected' : ''}" tabindex="0" aria-selected="${state.selected === r.id}">${
+                COLUMNS.map((c) => `<td${c.type === 'num' ? ' class="num"' : ''}>${escapeHtml(cellText(c, p))}</td>`).join('')}</tr>`;
         }).join('');
         head.querySelectorAll('th').forEach((th) => {
             const on = th.dataset.key === state.sortKey;
@@ -183,6 +186,12 @@ export function createAttrTable({ map, root, onSelect = () => {}, highlightStyle
                 count.textContent = 'Đang tải…';
                 load();
             }
+        },
+        /** Thay toàn bộ dòng (sau khi nhập dữ liệu mới); transect đang chọn vẫn được tô nếu còn tồn tại. */
+        setRows: (features) => {
+            state.rows = features;
+            render();
+            if (state.selected !== null) select(state.selected);
         },
         get ready() { return load(); },
         state,

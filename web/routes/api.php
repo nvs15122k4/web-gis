@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ErosionHotspotController;
 use App\Http\Controllers\Api\ExportController;
+use App\Http\Controllers\Api\ImportController;
 use App\Http\Controllers\Api\LayerSettingController;
 use App\Http\Controllers\Api\RatePointController;
 use App\Http\Controllers\Api\ReferenceEventController;
@@ -47,4 +48,5 @@ Route::post('/auth/login', [AuthController::class, 'login']);
 Route::middleware(['auth:sanctum', 'admin'])->group(function () {
     Route::put('/admin/config/thresholds/{key}', [ThresholdConfigController::class, 'update']);
     Route::put('/admin/config/layers/{key}', [LayerSettingController::class, 'update']);
+    Route::post('/admin/import', [ImportController::class, 'store']);
 });

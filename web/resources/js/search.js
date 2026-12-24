@@ -1,5 +1,6 @@
 import L from 'leaflet';
 import { api } from './api';
+import { escapeHtml } from './escape';
 import { dismissPanel, revealPanel } from './motion';
 
 /** "10.54, 105.29" hoặc "10.54 105.29" → [vĩ độ, kinh độ]; null nếu không phải toạ độ nằm trong Việt Nam. */
@@ -34,7 +35,7 @@ export function initSearch(map, onPick) {
     const close = () => dismissPanel(list, () => { list.innerHTML = ''; });
     input.addEventListener('input', async () => {
         const fs = matchTransects(await load(), input.value);
-        list.innerHTML = fs.map((f) => `<li><button type="button" data-id="${f.id}">${f.properties.transect_code}</button></li>`).join('');
+        list.innerHTML = fs.map((f) => `<li><button type="button" data-id="${f.id}">${escapeHtml(f.properties.transect_code)}</button></li>`).join('');
         if (fs.length) revealPanel(list); else { list.hidden = true; }
     });
     list.addEventListener('click', (e) => {

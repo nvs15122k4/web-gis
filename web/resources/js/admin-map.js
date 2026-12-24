@@ -1,9 +1,10 @@
 import L from 'leaflet';
 import colors from './colors.json';
-import { api, get } from './api';
+import { api, clearApiCache, get } from './api';
 import { createAttrTable } from './attr-table';
 import { UPDATING } from './status';
 import { initBasemaps } from './basemaps';
+import { IMPORTED_EVENT } from './import-data';
 
 const LABELS = { shorelines: 'Đường bờ (đối tượng)', transects: 'Transect', hotspots: 'Hotspot', reference_events: 'Sạt lở tham chiếu' };
 
@@ -18,12 +19,13 @@ export function statusRows(status) {
     return rows;
 }
 
-async function renderStatus() {
+/** params: đặt { _: thời điểm } để lấy số mới, không dùng bản nhớ của trình duyệt hay CDN. */
+async function renderStatus(params = {}) {
     const el = document.getElementById('admin-status');
     if (!el) return;
     let status = null;
     try {
-        status = await get('/status');
+        status = await get('/status', params);
     } catch { /* hiện "Đang cập nhật" */ }
     el.innerHTML = statusRows(status).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
 }
@@ -34,18 +36,32 @@ export function initAdminMap() {
     const map = L.map(el, { zoomControl: true }).setView([10.545, 105.29], 12);
     initBasemaps(map, window.WEBGIS?.vietmapKey ?? null).catch(() => {});
 
-    api.transects().then((fc) => {
-        const layer = L.geoJSON(fc, {
-            style: (f) => ({ color: colors[f.properties.change_class] ?? '#666', weight: 3, opacity: 0.9 }),
-            onEachFeature: (f, l) => l.on('click', () => table.select(f.id, { zoom: false })),
-        }).addTo(map);
+    const layer = L.geoJSON(null, {
+        style: (f) => ({ color: colors[f.properties.change_class] ?? '#666', weight: 3, opacity: 0.9 }),
+        onEachFeature: (f, l) => l.on('click', () => table.select(f.id, { zoom: false })),
+    }).addTo(map);
+    const draw = (fc) => {
+        layer.clearLayers();
+        layer.addData(fc);
         if (fc.features.length) map.fitBounds(layer.getBounds(), { padding: [20, 20] });
-    }).catch(() => {});
+    };
+    api.transects().then(draw).catch(() => {});
 
     const table = createAttrTable({ map, root: document.getElementById('attr-table'), onSelect: () => {} });
     document.getElementById('attr-table').hidden = false;
     table.render(); // bảng luôn hiện ở trang này nên nạp danh sách transect ngay
     renderStatus();
+
+    // Vừa nhập dữ liệu: tham số _ làm khoá cache mới nên trình duyệt và CDN không trả bản cũ.
+    document.addEventListener(IMPORTED_EVENT, () => {
+        clearApiCache();
+        const fresh = { _: Date.now() };
+        renderStatus(fresh);
+        get('/transects', fresh).then((fc) => {
+            draw(fc);
+            table.setRows(fc.features);
+        }).catch(() => {});
+    });
     return { map, table };
 }
 

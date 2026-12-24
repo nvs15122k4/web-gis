@@ -4,7 +4,8 @@ Thành phần web của dự án (xem [README gốc](../README.md)): Laravel (MV
 (không đặt `GEOSERVER_URL` thì bản đồ vẽ GeoJSON từ `/api/*`, đủ để deploy Vercel + Supabase). Dịch vụ nền chạy nhanh bằng
 `docker compose up -d` (MySQL :3307, PostGIS :5432, GeoServer :8080).
 
-Hệ thống **chỉ đọc**: NSM/EPR/LRR/R² và mức biến động được pipeline Python tính sẵn; Laravel không tính lại.
+NSM/EPR/LRR/R² và mức biến động được pipeline QGIS/Python tính sẵn; Laravel **không tính lại**. Trang công khai **chỉ đọc**; admin nạp GeoJSON do pipeline xuất
+ở mục *Nhập dữ liệu* của `/admin` hoặc bằng `php artisan webgis:import` (mục 2).
 
 ## Yêu cầu
 
@@ -54,6 +55,12 @@ php artisan webgis:import /duong/dan/output
 php artisan webgis:compare-reference                    # đối chiếu hotspot ↔ sạt lở tham chiếu 2019–2020
 ```
 
+Không vào được dòng lệnh (vd. bản trên Vercel) thì nạp ở `/admin` > *Nhập dữ liệu*: chọn một hay nhiều file trong năm lớp trên (`.geojson`/`.json`, tổng tối đa
+4 MB mỗi lần), bấm **Kiểm tra** (chạy thử, chưa ghi) rồi **Nhập**. Đường bờ cập nhật theo năm + chỉ số nước, transect theo mã, baseline thay hình học của
+baseline duy nhất; hotspot và sạt lở tham chiếu **thay toàn bộ lớp**. Năm không có số liệu
+trong file transect thì khoảng cách cũ của năm đó bị xoá (bước Kiểm tra báo trước số lượng). Bản đồ công khai có thể mất vài phút mới hiện dữ liệu mới (cache CDN).
+Nút này gọi `POST /api/admin/import` (multipart, `dry_run=1` hoặc `0`).
+
 Chưa có dữ liệu thật? Nạp dữ liệu **tổng hợp** để xem giao diện: `php artisan db:seed --class=E2eFixtureSeeder`
 (ghi đè bảng không gian — chỉ dùng trên DB dev/test).
 
@@ -80,7 +87,7 @@ Lọc năm dùng `CQL_FILTER=year=…`.
 ## 4. Chạy
 
 ```bash
-npm run build && php artisan serve      # http://127.0.0.1:8000  (trang quản trị ngưỡng: /admin)
+npm run build && php artisan serve      # http://127.0.0.1:8000  (trang quản trị: /admin)
 ```
 
 AOI (`public/data/aoi.json`) là vùng nghiên cứu — đoạn bờ sông Hậu thuộc xã Bình Mỹ, sinh ra từ `pipeline/s6_reference.py`.
@@ -141,4 +148,4 @@ Sản phẩm chạy với **một** CSDL Supabase Postgres + PostGIS (kết nố
 ## Ghi chú
 
 - `GET /api/*` trả GeoJSON EPSG:4326; khi có GeoServer, GeoServer reproject sang 3857 khi cần.
-- Chỉ 1 vai trò phụ `admin` (sửa ngưỡng hiển thị `min_erosion_rate`), token Sanctum; mọi thay đổi ngưỡng ghi vào `activity_logs`.
+- Chỉ 1 vai trò phụ `admin` (sửa ngưỡng hiển thị `min_erosion_rate`, cấu hình lớp, nhập GeoJSON), token Sanctum; mọi lần sửa và lần nhập ghi vào `activity_logs`.

@@ -1,4 +1,6 @@
 import { get } from './api';
+import { sessionHeaders } from './csrf';
+import { initImport } from './import-data';
 
 const $ = (id) => document.getElementById(id);
 const message = (text, ok = false) => {
@@ -6,22 +8,13 @@ const message = (text, ok = false) => {
     $('admin-message').className = ok ? 'msg-ok' : 'msg-error';
 };
 
-/** Sanctum stateful: CSRF token nằm trong cookie XSRF-TOKEN (đã mã hoá URL), gửi lại qua header. */
-const readCookie = (name) => {
-    const m = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
-    return m ? decodeURIComponent(m[1]) : null;
-};
-
 async function request(path, options = {}) {
-    const xsrf = readCookie('XSRF-TOKEN');
     const res = await fetch(`/api${path}`, {
         credentials: 'same-origin',
         ...options,
         headers: {
-            Accept: 'application/json',
+            ...sessionHeaders(),
             'Content-Type': 'application/json',
-            'X-Requested-With': 'XMLHttpRequest',
-            ...(xsrf ? { 'X-XSRF-TOKEN': xsrf } : {}),
         },
     });
     return { res, body: await res.json().catch(() => ({})) };
@@ -106,3 +99,4 @@ async function renderLayers() {
 // Trang chỉ vào được khi đã đăng nhập bằng phiên với quyền admin: nạp cấu hình ngay.
 renderThresholds();
 renderLayers();
+initImport();

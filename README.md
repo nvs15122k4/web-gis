@@ -23,7 +23,7 @@ nóng xói lở và hiển thị trên bản đồ web tương tác.
 | `/gioi-thieu` | công khai | Mục tiêu, quy trình xử lý ảnh từng bước, nguồn dữ liệu, phương pháp DSAS (NSM, EPR, LRR, R²), tiêu chí phân loại 4 mức, công thức độ bất định, sạt lở tham chiếu, hạn chế khi sử dụng, liên kết WMS/WFS và tài liệu tham khảo |
 | `/huong-dan` | công khai | Hướng dẫn từng bước: bắt đầu, dùng từng thẻ, xem chi tiết transect, so sánh hai năm, chia sẻ/tải dữ liệu, cách đọc kết quả cho đúng, phím tắt và hỗ trợ tiếp cận, hỏi đáp |
 | `/dang-nhap` | công khai | Đăng nhập bằng phiên (khoá tạm 60 giây sau 5 lần sai theo email hoặc IP, trả HTTP 429) |
-| `/admin` | `admin` | Sửa ngưỡng hiển thị hotspot `min_erosion_rate` (m/năm); mọi thay đổi ghi vào `activity_logs` kèm người sửa và địa chỉ IP |
+| `/admin` | `admin` | Sửa ngưỡng hiển thị hotspot `min_erosion_rate` (m/năm) và cấu hình lớp mặc định, nhập GeoJSON do pipeline xuất; mọi lần sửa và lần nhập ghi vào `activity_logs` kèm người sửa và địa chỉ IP |
 | `/bao-cao` | `admin` | Báo cáo nội bộ: số liệu chung, tiến độ theo đề cương, mốc thời gian, kết quả kiểm thử |
 | `/api/*` | công khai (trừ ghi) | REST trả GeoJSON/JSON hệ toạ độ EPSG:4326; ghi dữ liệu cần token Sanctum của `admin`; xem bảng bên dưới |
 
@@ -73,7 +73,7 @@ Ba trang dài nên mỗi ảnh chụp được cắt thành các phần theo th�
 |---|---|
 | ![Báo cáo – nửa trên](docs/minh_chung/giao_dien_moi_v3/11_bao_cao_a.png) | ![Báo cáo – nửa dưới](docs/minh_chung/giao_dien_moi_v3/11_bao_cao_b.png) |
 
-**`/admin` — quản trị ngưỡng (cần quyền `admin`).** Đổi `min_erosion_rate` (m/năm); ngưỡng này chỉ lọc hotspot hiển thị, không đổi phân loại của pipeline. Tài khoản `viewer` bị từ chối (HTTP 403).
+**`/admin` — quản trị (cần quyền `admin`).** Đổi `min_erosion_rate` (m/năm); ngưỡng này chỉ lọc hotspot hiển thị, không đổi phân loại của pipeline. Mục *Nhập dữ liệu* nạp GeoJSON do pipeline xuất (baseline, đường bờ, transect, hotspot, sạt lở tham chiếu; tối đa 4 MB mỗi lần): **Kiểm tra** để xem trước số đối tượng, rồi **Nhập**; hotspot và sạt lở tham chiếu bị thay toàn bộ lớp. Tài khoản `viewer` bị từ chối (HTTP 403).
 
 ![Quản trị ngưỡng](docs/minh_chung/giao_dien_moi_v3/12_quan_tri_nguong.png)
 
@@ -91,6 +91,7 @@ Ba trang dài nên mỗi ảnh chụp được cắt thành các phần theo th�
 | GET | `/api/export/{lớp}.{geojson\|csv}` | Tải dữ liệu |
 | POST | `/api/auth/login` | Cấp token Sanctum |
 | PUT | `/api/admin/config/thresholds/{key}` | Sửa ngưỡng (`admin`) |
+| POST | `/api/admin/import` | Nhập GeoJSON do pipeline xuất, `dry_run=1` để kiểm tra trước (`admin`) |
 
 ## Bản đồ chuyên đề và sơ đồ
 
@@ -136,7 +137,7 @@ flowchart LR
     SB[(Supabase<br/>Postgres + PostGIS)] -.thay PG và MY.-> API
 ```
 
-Web chỉ **đọc** kết quả: mọi chỉ số được tính sẵn trong QGIS (Field Calculator), Laravel không tính lại. Chuỗi script Python ở `pipeline/` được giữ làm bản đối chiếu.
+Mọi chỉ số (NSM, EPR, LRR, R²) được tính sẵn trong QGIS (Field Calculator), Laravel không tính lại. Trang công khai chỉ đọc; admin nạp GeoJSON do pipeline xuất ở `/admin` hoặc bằng `php artisan webgis:import`. Chuỗi script Python ở `pipeline/` được giữ làm bản đối chiếu.
 
 ## Cấu trúc thư mục
 
@@ -199,7 +200,7 @@ Lệnh hay dùng:
 ```bash
 php artisan key:generate --show     # sinh APP_KEY (dán vào Vercel)
 php artisan migrate:fresh --seed    # dựng lại CSDL cục bộ (xoá dữ liệu!)
-php artisan webgis:import <thư mục> # nạp lại dữ liệu QGIS
+php artisan webgis:import <thư mục> # nạp lại dữ liệu QGIS (hoặc /admin > Nhập dữ liệu)
 php artisan config:clear && php artisan optimize:clear   # xoá cache cấu hình khi đổi .env
 npm run build                       # build giao diện (chạy cả scripts/build-colors.mjs)
 curl -s http://127.0.0.1:8000/api/status   # kiểm tra MySQL, PostGIS, GeoServer
@@ -246,7 +247,7 @@ Mật khẩu **không** ghi trong repo công khai. Hai tài khoản demo do `Dem
 
 | Vai trò | Biến môi trường | Quyền |
 |---|---|---|
-| `admin` | `DEMO_ADMIN_EMAIL`, `DEMO_ADMIN_PASSWORD` | Xem bản đồ, vào `/admin` sửa ngưỡng, xem `/bao-cao`, gọi API ghi |
+| `admin` | `DEMO_ADMIN_EMAIL`, `DEMO_ADMIN_PASSWORD` | Xem bản đồ, vào `/admin` sửa ngưỡng và nhập dữ liệu, xem `/bao-cao`, gọi API ghi |
 | `viewer` | `DEMO_USER_EMAIL`, `DEMO_USER_PASSWORD` | Đăng nhập được nhưng bị từ chối ở `/admin`, `/bao-cao` và API ghi (HTTP 403) |
 
 ```bash
@@ -391,11 +392,11 @@ API từ PostGIS; WMS/WFS qua GeoServer; MySQL lưu người dùng, ngưỡng, n
 | # | Đề cương / yêu cầu | Thực tế | Ghi chú |
 |---|---|---|---|
 | 1 | Phân loại 3 mức: bồi, ổn định, lùi bờ mạnh (2.1) | 4 mức: thêm **lùi nhẹ** | Đúng với tiêu chí chốt ở mục 2.5; đề cương mục 2.1 chưa nhắc "lùi nhẹ" |
-| 2 | "Không yêu cầu phân quyền phức tạp" (2.1) | Có đăng nhập, vai trò `admin`/`viewer`, token Sanctum, trang `/admin` | Chỉ để sửa ngưỡng; phần xem vẫn công khai |
+| 2 | "Không yêu cầu phân quyền phức tạp" (2.1) | Có đăng nhập, vai trò `admin`/`viewer`, token Sanctum, trang `/admin` | Để sửa ngưỡng, cấu hình lớp và nhập GeoJSON; phần xem vẫn công khai |
 | 3 | "Lọc đoạn bờ vượt ngưỡng cấu hình" (2.1) | Ngưỡng `min_erosion_rate` = 1,0 m/năm chỉ lọc **hotspot đã có**; ngưỡng phân loại của pipeline là LRR ≤ −2 m/năm | Hai ngưỡng khác nhau, người dùng dễ nhầm; đang chờ quyết định |
 | 4 | Bật/tắt "ranh giới AOI" trong bảng lớp (2.5) | AOI luôn hiển thị (nét đứt), có trong chú giải nhưng **không có công tắc** | |
 | 5 | WFS phục vụ chọn đối tượng và lọc (2.5) | Việc chọn transect và lọc đi qua REST API của Laravel; WFS được công bố và kiểm tra nhưng giao diện không gọi | |
-| 6 | API dùng `ST_Distance`, `ST_Intersection` để tính sẵn (2.5) | Chỉ truy vấn tổng hợp hotspot dùng hàm không gian; chỉ số do pipeline tính sẵn, Laravel không tính lại | Phù hợp nguyên tắc "web chỉ đọc" |
+| 6 | API dùng `ST_Distance`, `ST_Intersection` để tính sẵn (2.5) | Chỉ truy vấn tổng hợp hotspot dùng hàm không gian; chỉ số do pipeline tính sẵn, Laravel không tính lại | Phù hợp nguyên tắc "Laravel không tính lại chỉ số" |
 | 7 | Sạt lở tham chiếu 2019–2020 làm dữ liệu kiểm chứng | 2 sự kiện, vị trí số hoá từ nguồn báo chí/UBND tỉnh, có vùng cảnh báo ~3,3 km; 0/2 sự kiện có hotspot trong 500 m (số liệu lần đối chiếu 23/11; hotspot hiện tại là T0089); vùng này có 74 transect trong 300 m, đều ổn định hoặc bồi. Kết quả nêu như hạn chế của phương pháp, không phải bằng chứng khớp thực tế | Chưa có dữ liệu thật từ UBND xã hay Ban chỉ huy PCTT-TKCN An Giang (yêu cầu liên hệ) |
 | 8 | Chọn chỉ số nước theo F1 trung bình, hoà thì xét RMSE | F1 tốt nhất là `awei` (0,9457), nhưng chỉ số mặc định đang dùng `mndwi` (0,9456); chưa có bước xét RMSE trong mã | Chênh không đáng kể |
 | 9 | (không có trong đề cương) | Có thêm `/gioi-thieu`, `/huong-dan`, `/bao-cao`, liên kết chia sẻ, xuất GeoJSON/CSV, nền tự phục vụ, giao diện di động | Bổ sung ngoài phạm vi |

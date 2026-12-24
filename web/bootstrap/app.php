@@ -49,6 +49,13 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->then(fn () => response(view('errors.404', ['exception' => $e])->render(), 404, ['Content-Type' => 'text/html; charset=UTF-8']));
         });
 
+        // Thân yêu cầu vượt post_max_size bị chặn trước khi tới controller: vẫn trả thông báo tiếng Việt như controller.
+        $exceptions->render(function (\Illuminate\Http\Exceptions\PostTooLargeException $e, Request $request) {
+            if ($request->is('api/admin/import')) {
+                return response()->json(['message' => \App\Http\Controllers\Api\ImportController::TOO_LARGE], 413);
+            }
+        });
+
         // Chưa có CSDL (hoặc CSDL chưa migrate): API trả 503 "đang cập nhật" thay vì lỗi 500,
         // để giao diện vẫn chạy và hiển thị trạng thái rỗng.
         $exceptions->render(function (QueryException|\PDOException $e, Request $request) {
