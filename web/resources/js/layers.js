@@ -371,21 +371,15 @@ export async function loadHotspots(minRate, isCurrent = () => true) {
 
 async function initHotspotFilter() {
     const input = document.getElementById('min-rate');
-    try {
-        const cfg = await api.thresholds();
-        input.value = cfg.find((c) => c.key === 'min_erosion_rate')?.value ?? '';
-    } catch {
-        input.placeholder = UPDATING;
-    }
     const button = document.getElementById('apply-filter');
     let seq = 0;
-    const apply = () => {
+    const apply = (rate = input.value) => {
         const mine = ++seq;
         // Hiện trạng thái ngay khi bấm (không chờ mạng) và bỏ kết quả của lần bấm cũ nếu có lần mới hơn.
         button.disabled = true;
         button.setAttribute('aria-busy', 'true');
         document.getElementById('hotspot-count').textContent = 'Đang tải…';
-        return loadHotspots(input.value === '' ? undefined : input.value, () => mine === seq).catch(() => {
+        return loadHotspots(rate === '' ? undefined : rate, () => mine === seq).catch(() => {
             if (mine !== seq) return;
             layers.hotspots.clearLayers();
             document.getElementById('hotspot-count').textContent = `Dữ liệu hotspot: ${UPDATING.toLowerCase()}.`;
@@ -396,9 +390,21 @@ async function initHotspotFilter() {
             button.removeAttribute('aria-busy');
         });
     };
-    button.addEventListener('click', apply);
+    // Gắn sự kiện trước khi chờ ngưỡng mặc định: mạng chậm thì người dùng vẫn nhập và lọc được ngay.
+    let typed = false;
+    input.addEventListener('input', () => { typed = true; });
+    button.addEventListener('click', () => apply());
     input.addEventListener('keydown', (e) => e.key === 'Enter' && apply());
-    apply();
+
+    let initial = '';
+    try {
+        const cfg = await api.thresholds();
+        initial = cfg.find((c) => c.key === 'min_erosion_rate')?.value ?? '';
+        if (!typed) input.value = initial;
+    } catch {
+        input.placeholder = UPDATING;
+    }
+    if (seq === 0) apply(initial); // người dùng đã tự lọc thì giữ kết quả của họ
 }
 
 /* ---- Sạt lở tham chiếu: chỉ tải sự kiện trong khung nhìn ---- */
